@@ -7,11 +7,12 @@ const readline_1 = __importDefault(require("readline"));
 const buscarTarea_1 = require("./Funciones/buscarTarea/buscarTarea");
 const crearTarea_1 = require("./Funciones/crearTarea/crearTarea");
 const verTarea_1 = require("./Funciones/verTarea/verTarea");
+const persistencia_1 = require("./Funciones/persistencia/persistencia");
 const rl = readline_1.default.createInterface({
     input: process.stdin,
     output: process.stdout,
 });
-let tareas = [];
+let tareas = (0, persistencia_1.leerTareas)(persistencia_1.RUTA_TAREAS);
 function preguntar(mensaje) {
     return new Promise((resolve) => {
         rl.question(mensaje, (respuesta) => resolve(respuesta));
@@ -24,11 +25,14 @@ function mostrarLista(lista) {
     }
     console.log('\nEstas son tus tareas:');
     lista.forEach((tarea, indice) => {
+        var _a;
         console.log(`\n${indice + 1}. ${tarea.titulo}`);
+        console.log(`   ID: ${tarea.id}`);
         console.log(`   Estado: ${tarea.estado}`);
         console.log(`   Dificultad: ${tarea.dificultad}`);
         console.log(`   Descripción: ${tarea.descripcion || 'Sin descripción'}`);
         console.log(`   Fecha de creación: ${tarea.fechaCreacion.toISOString().slice(0, 10)}`);
+        console.log(`   Fecha de vencimiento: ${((_a = tarea.fechaVencimiento) === null || _a === void 0 ? void 0 : _a.toISOString().slice(0, 10)) || 'Sin fecha de vencimiento'}`);
     });
 }
 function parsearFecha(valor) {
@@ -46,7 +50,6 @@ async function crearTareaDesdePrompt(ahora) {
     const dificultad = await preguntar('Ingrese la dificultad (facil, medio, dificil): ');
     const vencimiento = await preguntar('Ingrese la fecha de vencimiento (YYYY-MM-DD, opcional): ');
     const entrada = {
-        id: `tarea-${Date.now()}`,
         titulo: titulo.trim(),
         descripcion: descripcion.trim(),
         estado: (0, crearTarea_1.normalizarEstado)(estado),
@@ -56,12 +59,46 @@ async function crearTareaDesdePrompt(ahora) {
         fechaVencimiento: parsearFecha(vencimiento),
     };
     tareas = (0, crearTarea_1.crearTarea)(tareas, entrada);
+    (0, persistencia_1.escribirTareas)(tareas, persistencia_1.RUTA_TAREAS);
     console.log(`Tarea creada: ${entrada.titulo}`);
 }
 async function buscarTareaDesdePrompt() {
     const busqueda = await preguntar('Ingrese el título o referencia a buscar: ');
     const resultados = (0, buscarTarea_1.buscarTarea)(tareas, busqueda);
     mostrarLista(resultados);
+}
+async function eliminarTareaDesdePrompt() {
+    const id = await preguntar('Ingrese el ID de la tarea que desea eliminar: ');
+    const cantidadAnterior = tareas.length;
+    tareas = (0, crearTarea_1.eliminarTarea)(tareas, id);
+    if (tareas.length === cantidadAnterior) {
+        console.log('No se encontró una tarea con ese ID.');
+        return;
+    }
+    (0, persistencia_1.escribirTareas)(tareas, persistencia_1.RUTA_TAREAS);
+    console.log('Tarea eliminada correctamente.');
+}
+async function ordenarTareasDesdePrompt() {
+    console.log('\nOrdenar tareas por:');
+    console.log('[1] - Título');
+    console.log('[2] - Fecha de vencimiento');
+    console.log('[3] - Fecha de creación');
+    console.log('[4] - Dificultad');
+    const atributo = await preguntar('Seleccione un atributo: ');
+    const direccionTexto = await preguntar('Dirección ([1] ascendente, [2] descendente): ');
+    const direccion = direccionTexto.trim() === '2' ? 'desc' : 'asc';
+    const criterios = {
+        '1': 'titulo',
+        '2': 'fechaVencimiento',
+        '3': 'fechaCreacion',
+        '4': 'dificultad',
+    };
+    const criterio = criterios[atributo.trim()];
+    if (!criterio) {
+        console.log('Atributo de ordenamiento inválido.');
+        return;
+    }
+    mostrarLista((0, crearTarea_1.ordenarTareas)(tareas, criterio, direccion));
 }
 async function menu() {
     let opcion = 0;
@@ -72,7 +109,9 @@ async function menu() {
         console.log('[1] - Ver tareas');
         console.log('[2] - Crear tarea');
         console.log('[3] - Buscar tarea');
-        console.log('[4] - Salir');
+        console.log('[4] - Eliminar tarea');
+        console.log('[5] - Ordenar tareas');
+        console.log('[6] - Salir');
         const respuesta = await preguntar('Seleccione una opción: ');
         opcion = Number.parseInt(respuesta, 10);
         switch (opcion) {
@@ -86,16 +125,32 @@ async function menu() {
                 await buscarTareaDesdePrompt();
                 break;
             case 4:
+                await eliminarTareaDesdePrompt();
+                break;
+            case 5:
+                await ordenarTareasDesdePrompt();
+                break;
+            case 6:
                 console.log('Saliendo del programa...');
                 rl.close();
                 break;
             default:
                 console.log('Opción inválida, por favor seleccione una opción válida.');
         }
-    } while (opcion !== 4);
+    } while (opcion !== 6);
 }
-menu().catch((error) => {
-    console.error('Ocurrió un error:', error);
-    rl.close();
-});
+async function iniciarAplicacion() {
+    try {
+        tareas = await (0, persistencia_1.leerTareas)();
+        console.log(`Se han cargado ${tareas.length} tareas.`);
+    }
+    catch (error) {
+        console.error('Error al leer el archivo de tareas:', error);
+    }
+    menu().catch((error) => {
+        console.error('Ocurrió un error:', error);
+        rl.close();
+    });
+}
+iniciarAplicacion();
 //# sourceMappingURL=app.js.map

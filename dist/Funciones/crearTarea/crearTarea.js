@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.generarIdUnico = generarIdUnico;
 exports.normalizarEstado = normalizarEstado;
 exports.normalizarDificultad = normalizarDificultad;
 exports.crearTarea = crearTarea;
@@ -7,7 +8,20 @@ exports.filtrarTareas = filtrarTareas;
 exports.ordenarTareas = ordenarTareas;
 exports.actualizarTarea = actualizarTarea;
 exports.crearInstanciaTarea = crearInstanciaTarea;
+exports.eliminarTarea = eliminarTarea;
+const node_crypto_1 = require("node:crypto");
 const tarea_1 = require("../../Tipos/tarea");
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function generarIdUnico(tareas) {
+    let id;
+    do {
+        id = (0, node_crypto_1.randomUUID)();
+    } while (tareas.some((tarea) => tarea.id === id));
+    return id;
+}
+function esIdValido(id) {
+    return UUID_REGEX.test(id) || /^\d+$/.test(id);
+}
 function normalizarEstado(valor) {
     const clave = (valor !== null && valor !== void 0 ? valor : '').trim().toLowerCase().replace(/\s+/g, '_');
     if (clave === 'pendiente' || clave === 'p')
@@ -29,14 +43,18 @@ function normalizarDificultad(valor) {
     return tarea_1.Dificultades.facil;
 }
 function crearTarea(tareas, datos) {
-    var _a, _b, _c;
-    const titulo = ((_a = datos.titulo) !== null && _a !== void 0 ? _a : '').trim();
+    var _a;
+    var _b, _c;
+    const titulo = ((_b = datos.titulo) !== null && _b !== void 0 ? _b : '').trim();
     if (!titulo) {
         throw new Error('El título de la tarea es obligatorio.');
     }
     const fechaCreacion = datos.fechaCreacion instanceof Date ? new Date(datos.fechaCreacion) : new Date();
     const ultimaEdicion = datos.ultimaEdicion instanceof Date ? new Date(datos.ultimaEdicion) : new Date(fechaCreacion);
-    const id = (_b = datos.id) !== null && _b !== void 0 ? _b : `tarea-${tareas.length + 1}`;
+    const idSolicitado = (_a = datos.id) === null || _a === void 0 ? void 0 : _a.trim();
+    const id = idSolicitado && esIdValido(idSolicitado) && !tareas.some((tarea) => tarea.id === idSolicitado)
+        ? idSolicitado
+        : generarIdUnico(tareas);
     const nuevaTarea = Object.freeze({
         id,
         titulo,
@@ -61,24 +79,33 @@ function ordenarTareas(tareas, criterio = 'fechaCreacion', direccion = 'asc') {
     const copia = [...tareas];
     const valor = (tarea) => {
         var _a;
+        var _b;
         switch (criterio) {
             case 'titulo':
                 return tarea.titulo.toLowerCase();
             case 'estado':
                 return tarea.estado;
-            case 'dificultad':
-                return tarea.dificultad;
+            case 'dificultad': {
+                const pesos = {
+                    facil: 1,
+                    medio: 2,
+                    dificil: 3,
+                };
+                return pesos[tarea.dificultad];
+            }
             case 'fechaVencimiento':
-                return (_a = tarea.fechaVencimiento) !== null && _a !== void 0 ? _a : new Date(0);
+                return (_b = (_a = tarea.fechaVencimiento) === null || _a === void 0 ? void 0 : _a.getTime()) !== null && _b !== void 0 ? _b : Number.MAX_SAFE_INTEGER;
             case 'fechaCreacion':
             default:
-                return tarea.fechaCreacion;
+                return tarea.fechaCreacion.getTime();
         }
     };
     copia.sort((a, b) => {
         const izquierda = valor(a);
         const derecha = valor(b);
-        const comparacion = String(izquierda).localeCompare(String(derecha), undefined, { numeric: true });
+        const comparacion = typeof izquierda === 'number' && typeof derecha === 'number'
+            ? izquierda - derecha
+            : String(izquierda).localeCompare(String(derecha), undefined, { numeric: true, sensitivity: 'base' });
         return direccion === 'asc' ? comparacion : -comparacion;
     });
     return copia;
@@ -108,6 +135,13 @@ function crearInstanciaTarea(datos) {
         throw new Error('No se pudo crear la instancia de la tarea.');
     }
     return primeraTarea;
+}
+function eliminarTarea(tareas, id) {
+    const idNormalizado = id.trim();
+    if (!idNormalizado) {
+        return [...tareas];
+    }
+    return tareas.filter((tarea) => tarea.id !== idNormalizado);
 }
 exports.default = crearTarea;
 //# sourceMappingURL=crearTarea.js.map
