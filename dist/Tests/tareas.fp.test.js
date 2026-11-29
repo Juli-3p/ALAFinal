@@ -10,6 +10,9 @@ const node_os_1 = require("node:os");
 const node_path_1 = require("node:path");
 const crearTarea_1 = require("../Funciones/crearTarea/crearTarea");
 const persistencia_1 = require("../Funciones/persistencia/persistencia");
+const estadisticas_1 = require("../Funciones/estadisticas/estadisticas");
+const consultas_1 = require("../Funciones/consultas/consultas");
+const dificultad_1 = require("../Estado/dificultad");
 const baseDate = new Date('2026-01-10T00:00:00.000Z');
 const baseDate2 = new Date('2026-01-11T00:00:00.000Z');
 const tarea1 = {
@@ -154,5 +157,39 @@ const tarea2 = {
         'medio',
     ]);
     strict_1.default.equal((_a = (0, crearTarea_1.ordenarTareas)(tareas, 'titulo', 'desc')[0]) === null || _a === void 0 ? void 0 : _a.titulo, 'Revisar pruebas');
+});
+(0, node_test_1.default)('calcula total y estadísticas por estado y dificultad', () => {
+    var _a, _b, _c, _d, _e, _f;
+    const tareas = [tarea1, tarea2];
+    const estadisticas = (0, estadisticas_1.obtenerEstadisticas)(tareas);
+    strict_1.default.equal((0, estadisticas_1.obtenerTotalTareas)(tareas), 2);
+    strict_1.default.equal(estadisticas.total, 2);
+    strict_1.default.equal((_a = estadisticas.porEstado.find((item) => item.categoria === 'pendiente')) === null || _a === void 0 ? void 0 : _a.cantidad, 1);
+    strict_1.default.equal((_b = estadisticas.porEstado.find((item) => item.categoria === 'pendiente')) === null || _b === void 0 ? void 0 : _b.porcentaje, 50);
+    strict_1.default.equal((_c = estadisticas.porEstado.find((item) => item.categoria === 'cancelada')) === null || _c === void 0 ? void 0 : _c.cantidad, 0);
+    strict_1.default.equal((_d = estadisticas.porDificultad.find((item) => item.categoria === 'facil')) === null || _d === void 0 ? void 0 : _d.cantidad, 1);
+    strict_1.default.equal((_e = estadisticas.porDificultad.find((item) => item.categoria === 'medio')) === null || _e === void 0 ? void 0 : _e.porcentaje, 50);
+    strict_1.default.equal((_f = estadisticas.porDificultad.find((item) => item.categoria === 'dificil')) === null || _f === void 0 ? void 0 : _f.cantidad, 0);
+});
+(0, node_test_1.default)('las estadísticas de una lista vacía tienen cero porcentajes', () => {
+    const estadisticas = (0, estadisticas_1.obtenerEstadisticas)([]);
+    strict_1.default.equal(estadisticas.total, 0);
+    strict_1.default.ok(estadisticas.porEstado.every((item) => item.cantidad === 0 && item.porcentaje === 0));
+    strict_1.default.ok(estadisticas.porDificultad.every((item) => item.cantidad === 0 && item.porcentaje === 0));
+});
+(0, node_test_1.default)('consulta tareas de prioridad alta, relacionadas y vencidas', () => {
+    const alta = { ...tarea1, id: 'alta', descripcion: 'Preparar entrega Java', dificultad: 'dificil' };
+    const relacionada = { ...tarea2, id: 'relacionada', titulo: 'Ejercicios Java', descripcion: 'Practicar Java', dificultad: 'medio' };
+    const vencida = { ...tarea2, id: 'vencida', fechaVencimiento: new Date('2025-01-01T00:00:00.000Z') };
+    const tareas = [alta, relacionada, vencida];
+    strict_1.default.deepEqual((0, consultas_1.obtenerTareasPrioridadAlta)(tareas), [alta]);
+    strict_1.default.deepEqual((0, consultas_1.obtenerTareasRelacionadas)(tareas, alta), [relacionada]);
+    strict_1.default.deepEqual((0, consultas_1.obtenerTareasVencidas)(tareas, new Date('2026-01-01T00:00:00.000Z')), [vencida]);
+    strict_1.default.deepEqual((0, consultas_1.obtenerTareasRelacionadas)(tareas, 'id-inexistente'), []);
+});
+(0, node_test_1.default)('muestra la dificultad con caracteres decorativos', () => {
+    strict_1.default.equal((0, dificultad_1.mostrarDificultad)('facil'), '★☆☆ Fácil');
+    strict_1.default.equal((0, dificultad_1.mostrarDificultad)('medio'), '★★☆ Medio');
+    strict_1.default.equal((0, dificultad_1.mostrarDificultad)('dificil'), '★★★ Difícil');
 });
 //# sourceMappingURL=tareas.fp.test.js.map

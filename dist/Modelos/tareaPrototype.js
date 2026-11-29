@@ -3,12 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.tareaPrototype = void 0;
 exports.crearInstanciaTarea = crearInstanciaTarea;
 const crearTarea_1 = require("../Funciones/crearTarea/crearTarea");
+const dificultad_1 = require("../Estado/dificultad");
 exports.tareaPrototype = {
     mostrarInfo() {
         console.log(`Título: ${this.titulo}`);
         console.log(`Descripción: ${this.descripcion}`);
         console.log(`Estado: ${this.estado}`);
-        console.log(`Dificultad: ${this.dificultad}`);
+        console.log(`Dificultad: ${(0, dificultad_1.mostrarDificultad)(this.dificultad)}`);
         console.log(`Fecha de creación: ${this.fechaCreacion.toISOString()}`);
     },
     cambiarEstado(nuevoEstado) {

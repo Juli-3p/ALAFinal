@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.estado = exports.dificultad = void 0;
+exports.mostrarDificultad = mostrarDificultad;
 const tarea_1 = require("../Tipos/tarea");
 exports.dificultad = Object.freeze({
     facil: tarea_1.Dificultades.facil,
@@ -13,5 +14,15 @@ exports.estado = Object.freeze({
     terminada: tarea_1.Estados.terminada,
     cancelada: tarea_1.Estados.cancelada,
 });
-exports.default = { dificultad: exports.dificultad, estado: exports.estado };
+function mostrarDificultad(dificultad) {
+    switch (dificultad) {
+        case tarea_1.Dificultades.facil:
+            return '★☆☆ Fácil';
+        case tarea_1.Dificultades.medio:
+            return '★★☆ Medio';
+        case tarea_1.Dificultades.dificil:
+            return '★★★ Difícil';
+    }
+}
+exports.default = { dificultad: exports.dificultad, estado: exports.estado, mostrarDificultad };
 //# sourceMappingURL=dificultad.js.map

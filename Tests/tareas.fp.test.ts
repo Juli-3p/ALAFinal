@@ -14,6 +14,13 @@ import {
   normalizarDificultad,
 } from '../Funciones/crearTarea/crearTarea';
 import { leerTareas, escribirTareas } from '../Funciones/persistencia/persistencia';
+import { obtenerEstadisticas, obtenerTotalTareas } from '../Funciones/estadisticas/estadisticas';
+import {
+  obtenerTareasPrioridadAlta,
+  obtenerTareasRelacionadas,
+  obtenerTareasVencidas,
+} from '../Funciones/consultas/consultas';
+import { mostrarDificultad } from '../Estado/dificultad';
 
 import type { Tarea } from '../Tipos/tarea';
 
@@ -179,4 +186,46 @@ test('ordena por título, vencimiento, creación y dificultad', () => {
   ]);
 
   assert.equal(ordenarTareas(tareas, 'titulo', 'desc')[0]?.titulo, 'Revisar pruebas');
+});
+
+test('calcula total y estadísticas por estado y dificultad', () => {
+  const tareas = [tarea1, tarea2];
+  const estadisticas = obtenerEstadisticas(tareas);
+
+  assert.equal(obtenerTotalTareas(tareas), 2);
+  assert.equal(estadisticas.total, 2);
+
+  assert.equal(estadisticas.porEstado.find((item) => item.categoria === 'pendiente')?.cantidad, 1);
+  assert.equal(estadisticas.porEstado.find((item) => item.categoria === 'pendiente')?.porcentaje, 50);
+  assert.equal(estadisticas.porEstado.find((item) => item.categoria === 'cancelada')?.cantidad, 0);
+
+  assert.equal(estadisticas.porDificultad.find((item) => item.categoria === 'facil')?.cantidad, 1);
+  assert.equal(estadisticas.porDificultad.find((item) => item.categoria === 'medio')?.porcentaje, 50);
+  assert.equal(estadisticas.porDificultad.find((item) => item.categoria === 'dificil')?.cantidad, 0);
+});
+
+test('las estadísticas de una lista vacía tienen cero porcentajes', () => {
+  const estadisticas = obtenerEstadisticas([]);
+
+  assert.equal(estadisticas.total, 0);
+  assert.ok(estadisticas.porEstado.every((item) => item.cantidad === 0 && item.porcentaje === 0));
+  assert.ok(estadisticas.porDificultad.every((item) => item.cantidad === 0 && item.porcentaje === 0));
+});
+
+test('consulta tareas de prioridad alta, relacionadas y vencidas', () => {
+  const alta: Tarea = { ...tarea1, id: 'alta', descripcion: 'Preparar entrega Java', dificultad: 'dificil' };
+  const relacionada: Tarea = { ...tarea2, id: 'relacionada', titulo: 'Ejercicios Java', descripcion: 'Practicar Java', dificultad: 'medio' };
+  const vencida: Tarea = { ...tarea2, id: 'vencida', fechaVencimiento: new Date('2025-01-01T00:00:00.000Z') };
+  const tareas = [alta, relacionada, vencida];
+
+  assert.deepEqual(obtenerTareasPrioridadAlta(tareas), [alta]);
+  assert.deepEqual(obtenerTareasRelacionadas(tareas, alta), [relacionada]);
+  assert.deepEqual(obtenerTareasVencidas(tareas, new Date('2026-01-01T00:00:00.000Z')), [vencida]);
+  assert.deepEqual(obtenerTareasRelacionadas(tareas, 'id-inexistente'), []);
+});
+
+test('muestra la dificultad con caracteres decorativos', () => {
+  assert.equal(mostrarDificultad('facil'), '★☆☆ Fácil');
+  assert.equal(mostrarDificultad('medio'), '★★☆ Medio');
+  assert.equal(mostrarDificultad('dificil'), '★★★ Difícil');
 });

@@ -8,6 +8,9 @@ const buscarTarea_1 = require("./Funciones/buscarTarea/buscarTarea");
 const crearTarea_1 = require("./Funciones/crearTarea/crearTarea");
 const verTarea_1 = require("./Funciones/verTarea/verTarea");
 const persistencia_1 = require("./Funciones/persistencia/persistencia");
+const estadisticas_1 = require("./Funciones/estadisticas/estadisticas");
+const consultas_1 = require("./Funciones/consultas/consultas");
+const dificultad_1 = require("./Estado/dificultad");
 const rl = readline_1.default.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -29,7 +32,7 @@ function mostrarLista(lista) {
         console.log(`\n${indice + 1}. ${tarea.titulo}`);
         console.log(`   ID: ${tarea.id}`);
         console.log(`   Estado: ${tarea.estado}`);
-        console.log(`   Dificultad: ${tarea.dificultad}`);
+        console.log(`   Dificultad: ${(0, dificultad_1.mostrarDificultad)(tarea.dificultad)}`);
         console.log(`   Descripción: ${tarea.descripcion || 'Sin descripción'}`);
         console.log(`   Fecha de creación: ${tarea.fechaCreacion.toISOString().slice(0, 10)}`);
         console.log(`   Fecha de vencimiento: ${((_a = tarea.fechaVencimiento) === null || _a === void 0 ? void 0 : _a.toISOString().slice(0, 10)) || 'Sin fecha de vencimiento'}`);
@@ -100,6 +103,45 @@ async function ordenarTareasDesdePrompt() {
     }
     mostrarLista((0, crearTarea_1.ordenarTareas)(tareas, criterio, direccion));
 }
+function mostrarEstadisticas() {
+    const estadisticas = (0, estadisticas_1.obtenerEstadisticas)(tareas);
+    console.log('\nEstadísticas de tareas');
+    console.log(`Total: ${estadisticas.total}`);
+    console.log('\nPor estado:');
+    estadisticas.porEstado.forEach(({ categoria, cantidad, porcentaje }) => {
+        console.log(`  ${categoria}: ${cantidad} (${porcentaje.toFixed(1)}%)`);
+    });
+    console.log('\nPor dificultad:');
+    estadisticas.porDificultad.forEach(({ categoria, cantidad, porcentaje }) => {
+        console.log(`  ${(0, dificultad_1.mostrarDificultad)(categoria)}: ${cantidad} (${porcentaje.toFixed(1)}%)`);
+    });
+}
+async function mostrarConsultas() {
+    var _a;
+    console.log('\nConsultas e inferencias');
+    console.log('[1] - Tareas de prioridad alta');
+    console.log('[2] - Tareas relacionadas a una tarea');
+    console.log('[3] - Tareas vencidas');
+    const opcion = await preguntar('Seleccione una consulta: ');
+    if (opcion.trim() === '1') {
+        mostrarLista((0, consultas_1.obtenerTareasPrioridadAlta)(tareas));
+    }
+    else if (opcion.trim() === '2') {
+        const referencia = await preguntar('Ingrese el ID o título de la tarea: ');
+        const origen = (_a = tareas.find((tarea) => tarea.id === referencia.trim())) !== null && _a !== void 0 ? _a : (0, buscarTarea_1.buscarTarea)(tareas, referencia)[0];
+        if (!origen) {
+            console.log('No se encontró la tarea de referencia.');
+            return;
+        }
+        mostrarLista((0, consultas_1.obtenerTareasRelacionadas)(tareas, origen));
+    }
+    else if (opcion.trim() === '3') {
+        mostrarLista((0, consultas_1.obtenerTareasVencidas)(tareas));
+    }
+    else {
+        console.log('Consulta inválida.');
+    }
+}
 async function menu() {
     let opcion = 0;
     do {
@@ -111,7 +153,9 @@ async function menu() {
         console.log('[3] - Buscar tarea');
         console.log('[4] - Eliminar tarea');
         console.log('[5] - Ordenar tareas');
-        console.log('[6] - Salir');
+        console.log('[6] - Ver estadísticas');
+        console.log('[7] - Consultas e inferencias');
+        console.log('[8] - Salir');
         const respuesta = await preguntar('Seleccione una opción: ');
         opcion = Number.parseInt(respuesta, 10);
         switch (opcion) {
@@ -131,13 +175,19 @@ async function menu() {
                 await ordenarTareasDesdePrompt();
                 break;
             case 6:
+                mostrarEstadisticas();
+                break;
+            case 7:
+                await mostrarConsultas();
+                break;
+            case 8:
                 console.log('Saliendo del programa...');
                 rl.close();
                 break;
             default:
                 console.log('Opción inválida, por favor seleccione una opción válida.');
         }
-    } while (opcion !== 6);
+    } while (opcion !== 8);
 }
 async function iniciarAplicacion() {
     try {

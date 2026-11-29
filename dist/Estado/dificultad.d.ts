@@ -1,3 +1,4 @@
+import type { DificultadTarea } from '../Tipos/tarea';
 export declare const dificultad: Readonly<{
     facil: "facil";
     medio: "medio";
@@ -9,6 +10,7 @@ export declare const estado: Readonly<{
     terminada: "terminada";
     cancelada: "cancelada";
 }>;
+export declare function mostrarDificultad(dificultad: DificultadTarea): string;
 declare const _default: {
     dificultad: Readonly<{
         facil: "facil";
@@ -21,6 +23,7 @@ declare const _default: {
         terminada: "terminada";
         cancelada: "cancelada";
     }>;
+    mostrarDificultad: typeof mostrarDificultad;
 };
 export default _default;
 //# sourceMappingURL=dificultad.d.ts.map
