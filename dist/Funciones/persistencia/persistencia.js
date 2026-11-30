@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.persistirTareas = exports.guardarTareas = exports.cargarTareas = exports.RUTA_TAREAS = void 0;
+exports.RUTA_TAREAS = void 0;
 exports.leerTareas = leerTareas;
 exports.escribirTareas = escribirTareas;
 const node_fs_1 = require("node:fs");
@@ -37,7 +37,8 @@ function convertirFechas(valor) {
         dificultad: dato.dificultad,
     };
 }
-function leerTareas(ruta = exports.RUTA_TAREAS) {
+// Lee y valida que el contenido raíz sea una colección JSON.
+function leerContenidoJson(ruta) {
     if (!(0, node_fs_1.existsSync)(ruta)) {
         return [];
     }
@@ -46,18 +47,19 @@ function leerTareas(ruta = exports.RUTA_TAREAS) {
         if (!Array.isArray(contenido)) {
             return [];
         }
-        return contenido
-            .map(convertirFechas)
-            .filter((tarea) => tarea !== undefined);
+        return contenido;
     }
     catch {
         return [];
     }
 }
+// Lee el archivo completo; si no existe o está dañado, devuelve una colección vacía.
+function leerTareas(ruta = exports.RUTA_TAREAS) {
+    const contenido = leerContenidoJson(ruta);
+    return contenido.map(convertirFechas).filter((tarea) => tarea !== undefined);
+}
+// Serializa todas las tareas como JSON legible.
 function escribirTareas(tareas, ruta = exports.RUTA_TAREAS) {
     (0, node_fs_1.writeFileSync)(ruta, JSON.stringify(tareas, null, 2), 'utf8');
 }
-exports.cargarTareas = leerTareas;
-exports.guardarTareas = escribirTareas;
-exports.persistirTareas = escribirTareas;
 //# sourceMappingURL=persistencia.js.map

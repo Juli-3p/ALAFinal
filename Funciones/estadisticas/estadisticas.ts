@@ -13,34 +13,38 @@ export interface EstadisticasTareas {
   porDificultad: EstadisticaCategoria<DificultadTarea>[];
 }
 
+// Cuenta una categoría y calcula su porcentaje sobre el total.
+function calcularEstadisticaCategoria<T>(
+  tareas: readonly Tarea[],
+  categoria: T,
+  obtenerValor: (tarea: Tarea) => T,
+): EstadisticaCategoria<T> {
+  const cantidad = tareas.filter((tarea) => obtenerValor(tarea) === categoria).length;
+  const porcentaje = tareas.length === 0 ? 0 : (cantidad / tareas.length) * 100;
+  return { categoria, cantidad, porcentaje };
+}
+
+// Calcula el total sin modificar la colección recibida.
 export function obtenerTotalTareas(tareas: readonly Tarea[]): number {
   return tareas.length;
 }
 
+// Produce cantidad y porcentaje para cada estado definido en el modelo.
 export function obtenerEstadisticasPorEstado(tareas: readonly Tarea[]): EstadisticaCategoria<EstadoTarea>[] {
   const total = tareas.length;
 
-  return Object.values(Estados).map((categoria) => {
-    const cantidad = tareas.filter((tarea) => tarea.estado === categoria).length;
-    return {
-      categoria,
-      cantidad,
-      porcentaje: total === 0 ? 0 : (cantidad / total) * 100,
-    };
-  });
+  return Object.values(Estados).map((categoria) =>
+    calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.estado),
+  );
 }
 
+// Produce cantidad y porcentaje para cada nivel de dificultad.
 export function obtenerEstadisticasPorDificultad(tareas: readonly Tarea[]): EstadisticaCategoria<DificultadTarea>[] {
   const total = tareas.length;
 
-  return Object.values(Dificultades).map((categoria) => {
-    const cantidad = tareas.filter((tarea) => tarea.dificultad === categoria).length;
-    return {
-      categoria,
-      cantidad,
-      porcentaje: total === 0 ? 0 : (cantidad / total) * 100,
-    };
-  });
+  return Object.values(Dificultades).map((categoria) =>
+    calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.dificultad),
+  );
 }
 
 export function obtenerEstadisticas(tareas: readonly Tarea[]): EstadisticasTareas {

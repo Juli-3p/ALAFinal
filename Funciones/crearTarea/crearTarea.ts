@@ -8,9 +8,11 @@ import type {
   TareaUpdate,
 } from '../../Tipos/tarea';
 import { Dificultades, Estados } from '../../Tipos/tarea';
+import { esDificultadValida, esEstadoValido, esEntradaDificultadValida, esEntradaEstadoValido, validarTitulo } from '../../Funciones/validacion/validacion';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+// Genera UUID hasta encontrar uno que no esté registrado en la colección actual.
 export function generarIdUnico(tareas: readonly Tarea[]): string {
   let id: string;
 
@@ -25,6 +27,7 @@ function esIdValido(id: string): boolean {
   return UUID_REGEX.test(id) || /^\d+$/.test(id);
 }
 
+// Convierte variaciones del estado escrito por el usuario a valores canónicos.
 export function normalizarEstado(valor: string | undefined): EstadoTarea {
   const clave = (valor ?? '').trim().toLowerCase().replace(/\s+/g, '_');
 
@@ -36,6 +39,7 @@ export function normalizarEstado(valor: string | undefined): EstadoTarea {
   return Estados.pendiente;
 }
 
+// Convierte la entrada de dificultad a uno de los tres niveles válidos.
 export function normalizarDificultad(valor: string | undefined): DificultadTarea {
   const clave = (valor ?? '').trim().toLowerCase();
 
@@ -45,29 +49,68 @@ export function normalizarDificultad(valor: string | undefined): DificultadTarea
   return Dificultades.facil;
 }
 
-export function crearTarea(tareas: readonly Tarea[], datos: TareaInput): Tarea[] {
+// Valida y normaliza el título obligatorio.
+function obtenerTituloValido(datos: TareaInput): string {
   const titulo = (datos.titulo ?? '').trim();
+  if (!titulo) throw new Error('El título de la tarea es obligatorio.');
+  return titulo;
+}
 
-  if (!titulo) {
-    throw new Error('El título de la tarea es obligatorio.');
-  }
-
+// Prepara copias independientes de las fechas proporcionadas.
+function obtenerFechasTarea(datos: TareaInput): {
+  fechaCreacion: Date;
+  ultimaEdicion: Date;
+  fechaVencimiento: Date | undefined;
+} {
   const fechaCreacion = datos.fechaCreacion instanceof Date ? new Date(datos.fechaCreacion) : new Date();
   const ultimaEdicion = datos.ultimaEdicion instanceof Date ? new Date(datos.ultimaEdicion) : new Date(fechaCreacion);
+  const fechaVencimiento = datos.fechaVencimiento instanceof Date ? new Date(datos.fechaVencimiento) : undefined;
+  return { fechaCreacion, ultimaEdicion, fechaVencimiento };
+}
+
+// Conserva un ID válido disponible o genera uno nuevo.
+function resolverIdTarea(tareas: readonly Tarea[], datos: TareaInput): string {
   const idSolicitado = datos.id?.trim();
-  const id = idSolicitado && esIdValido(idSolicitado) && !tareas.some((tarea) => tarea.id === idSolicitado)
-    ? idSolicitado
-    : generarIdUnico(tareas);
+  const estaDisponible = idSolicitado
+    && esIdValido(idSolicitado)
+    && !tareas.some((tarea) => tarea.id === idSolicitado);
+  return estaDisponible ? idSolicitado : generarIdUnico(tareas);
+}
+
+// Crea una nueva instancia sin modificar el arreglo recibido.
+export function crearTarea(tareas: readonly Tarea[], datos: TareaInput): Tarea[] {
+  const titulo = obtenerTituloValido(datos);
+  const fechas = obtenerFechasTarea(datos);
+  const id = resolverIdTarea(tareas, datos);
+
+  const estado = typeof datos.estado === 'string' ? normalizarEstado(datos.estado) : Estados.pendiente;
+  const dificultad = typeof datos.dificultad === 'string' ? normalizarDificultad(datos.dificultad) : Dificultades.facil;
+
+  if (datos.estado !== undefined && typeof datos.estado !== 'string') {
+    throw new Error('El estado debe ser texto.');
+  }
+  if (datos.estado !== undefined && !esEntradaEstadoValido(datos.estado)) {
+    throw new Error('El estado de la tarea no es válido.');
+  }
+  if (datos.dificultad !== undefined && typeof datos.dificultad !== 'string') {
+    throw new Error('La dificultad debe ser texto.');
+  }
+  if (datos.dificultad !== undefined && !esEntradaDificultadValida(datos.dificultad)) {
+    throw new Error('La dificultad de la tarea no es válida.');
+  }
+  if (datos.descripcion !== undefined && typeof datos.descripcion !== 'string') {
+    throw new Error('La descripción debe ser texto.');
+  }
 
   const nuevaTarea: Tarea = Object.freeze({
     id,
     titulo,
-    descripcion: (datos.descripcion ?? '').trim(),
-    estado: normalizarEstado(typeof datos.estado === 'string' ? datos.estado : undefined),
-    fechaCreacion,
-    ultimaEdicion,
-    fechaVencimiento: datos.fechaVencimiento instanceof Date ? new Date(datos.fechaVencimiento) : undefined,
-    dificultad: normalizarDificultad(typeof datos.dificultad === 'string' ? datos.dificultad : undefined),
+    descripcion: typeof datos.descripcion === 'string' ? datos.descripcion.trim() : '',
+    estado,
+    dificultad,
+    fechaCreacion: fechas.fechaCreacion,
+    ultimaEdicion: fechas.ultimaEdicion,
+    fechaVencimiento: fechas.fechaVencimiento,
   });
 
   return [...tareas, nuevaTarea];

@@ -12,6 +12,7 @@ exports.eliminarTarea = eliminarTarea;
 const node_crypto_1 = require("node:crypto");
 const tarea_1 = require("../../Tipos/tarea");
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Genera UUID hasta encontrar uno que no esté registrado en la colección actual.
 function generarIdUnico(tareas) {
     let id;
     do {
@@ -22,6 +23,7 @@ function generarIdUnico(tareas) {
 function esIdValido(id) {
     return UUID_REGEX.test(id) || /^\d+$/.test(id);
 }
+// Convierte variaciones del estado escrito por el usuario a valores canónicos.
 function normalizarEstado(valor) {
     const clave = (valor !== null && valor !== void 0 ? valor : '').trim().toLowerCase().replace(/\s+/g, '_');
     if (clave === 'pendiente' || clave === 'p')
@@ -34,6 +36,7 @@ function normalizarEstado(valor) {
         return tarea_1.Estados.cancelada;
     return tarea_1.Estados.pendiente;
 }
+// Convierte la entrada de dificultad a uno de los tres niveles válidos.
 function normalizarDificultad(valor) {
     const clave = (valor !== null && valor !== void 0 ? valor : '').trim().toLowerCase();
     if (clave === 'medio' || clave === 'm')
@@ -42,27 +45,44 @@ function normalizarDificultad(valor) {
         return tarea_1.Dificultades.dificil;
     return tarea_1.Dificultades.facil;
 }
-function crearTarea(tareas, datos) {
+// Valida y normaliza el título obligatorio.
+function obtenerTituloValido(datos) {
     var _a;
-    var _b, _c;
-    const titulo = ((_b = datos.titulo) !== null && _b !== void 0 ? _b : '').trim();
-    if (!titulo) {
+    const titulo = ((_a = datos.titulo) !== null && _a !== void 0 ? _a : '').trim();
+    if (!titulo)
         throw new Error('El título de la tarea es obligatorio.');
-    }
+    return titulo;
+}
+// Prepara copias independientes de las fechas proporcionadas.
+function obtenerFechasTarea(datos) {
     const fechaCreacion = datos.fechaCreacion instanceof Date ? new Date(datos.fechaCreacion) : new Date();
     const ultimaEdicion = datos.ultimaEdicion instanceof Date ? new Date(datos.ultimaEdicion) : new Date(fechaCreacion);
+    const fechaVencimiento = datos.fechaVencimiento instanceof Date ? new Date(datos.fechaVencimiento) : undefined;
+    return { fechaCreacion, ultimaEdicion, fechaVencimiento };
+}
+// Conserva un ID válido disponible o genera uno nuevo.
+function resolverIdTarea(tareas, datos) {
+    var _a;
     const idSolicitado = (_a = datos.id) === null || _a === void 0 ? void 0 : _a.trim();
-    const id = idSolicitado && esIdValido(idSolicitado) && !tareas.some((tarea) => tarea.id === idSolicitado)
-        ? idSolicitado
-        : generarIdUnico(tareas);
+    const estaDisponible = idSolicitado
+        && esIdValido(idSolicitado)
+        && !tareas.some((tarea) => tarea.id === idSolicitado);
+    return estaDisponible ? idSolicitado : generarIdUnico(tareas);
+}
+// Crea una nueva instancia sin modificar el arreglo recibido.
+function crearTarea(tareas, datos) {
+    var _a;
+    const titulo = obtenerTituloValido(datos);
+    const fechas = obtenerFechasTarea(datos);
+    const id = resolverIdTarea(tareas, datos);
     const nuevaTarea = Object.freeze({
         id,
         titulo,
-        descripcion: ((_c = datos.descripcion) !== null && _c !== void 0 ? _c : '').trim(),
+        descripcion: ((_a = datos.descripcion) !== null && _a !== void 0 ? _a : '').trim(),
         estado: normalizarEstado(typeof datos.estado === 'string' ? datos.estado : undefined),
-        fechaCreacion,
-        ultimaEdicion,
-        fechaVencimiento: datos.fechaVencimiento instanceof Date ? new Date(datos.fechaVencimiento) : undefined,
+        fechaCreacion: fechas.fechaCreacion,
+        ultimaEdicion: fechas.ultimaEdicion,
+        fechaVencimiento: fechas.fechaVencimiento,
         dificultad: normalizarDificultad(typeof datos.dificultad === 'string' ? datos.dificultad : undefined),
     });
     return [...tareas, nuevaTarea];

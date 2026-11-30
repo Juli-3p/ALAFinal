@@ -1,18 +1,23 @@
 import type { Tarea, TareaInput } from '../Tipos/tarea';
-import { crearTarea } from '../Funciones/crearTarea/crearTarea';
-import { mostrarDificultad } from '../Estado/dificultad';
+import { crearTarea, normalizarEstado } from '../Funciones/crearTarea/crearTarea';
+import { esEntradaEstadoValida } from '../Funciones/validacion/validacion';
 
 export const tareaPrototype = {
-  mostrarInfo(this: Tarea): void {
-    console.log(`Título: ${this.titulo}`);
-    console.log(`Descripción: ${this.descripcion}`);
-    console.log(`Estado: ${this.estado}`);
-    console.log(`Dificultad: ${mostrarDificultad(this.dificultad)}`);
-    console.log(`Fecha de creación: ${this.fechaCreacion.toISOString()}`);
+  obtenerInfo(this: Tarea): string {
+    return [
+      `Título: ${this.titulo}`,
+      `Descripción: ${this.descripcion}`,
+      `Estado: ${this.estado}`,
+      `Dificultad: ${this.dificultad}`,
+      `Fecha de creación: ${this.fechaCreacion.toISOString()}`,
+    ].join('\n');
   },
 
   cambiarEstado(this: Tarea, nuevoEstado: string): Tarea {
-    return { ...this, estado: nuevoEstado as Tarea['estado'], ultimaEdicion: new Date() };
+    if (!esEntradaEstadoValida(nuevoEstado)) {
+      throw new Error('El estado de la tarea no es válido.');
+    }
+    return { ...this, estado: normalizarEstado(nuevoEstado), ultimaEdicion: new Date() };
   },
 };
 

@@ -1,5 +1,6 @@
 import type { Tarea } from '../../Tipos/tarea';
 
+// Considera como prioridad alta las tareas cuyo nivel de dificultad es difícil.
 export function obtenerTareasPrioridadAlta(tareas: readonly Tarea[]): Tarea[] {
   return tareas.filter((tarea) => tarea.dificultad === 'dificil');
 }
@@ -15,6 +16,14 @@ function palabrasRelacionadas(texto: string): Set<string> {
   );
 }
 
+// Indica si dos tareas comparten al menos una palabra significativa.
+function tienenPalabrasEnComun(origen: Tarea, candidata: Tarea): boolean {
+  const palabrasOrigen = palabrasRelacionadas(`${origen.titulo} ${origen.descripcion}`);
+  const palabrasCandidata = palabrasRelacionadas(`${candidata.titulo} ${candidata.descripcion}`);
+  return [...palabrasCandidata].some((palabra) => palabrasOrigen.has(palabra));
+}
+
+// Compara palabras del título y la descripción para inferir relaciones entre tareas.
 export function obtenerTareasRelacionadas(
   tareas: readonly Tarea[],
   referencia: string | Tarea,
@@ -41,6 +50,7 @@ export function obtenerTareasRelacionadas(
   });
 }
 
+// Una tarea está vencida si tiene fecha y esta es anterior al instante indicado.
 export function obtenerTareasVencidas(tareas: readonly Tarea[], ahora: Date = new Date()): Tarea[] {
   const limite = ahora.getTime();
 
@@ -49,11 +59,3 @@ export function obtenerTareasVencidas(tareas: readonly Tarea[], ahora: Date = ne
     && tarea.fechaVencimiento.getTime() < limite
   );
 }
-
-export const listarTareasPrioridadAlta = obtenerTareasPrioridadAlta;
-export const tareasPrioridadAlta = obtenerTareasPrioridadAlta;
-export const listarTareasRelacionadas = obtenerTareasRelacionadas;
-export const buscarTareasRelacionadas = obtenerTareasRelacionadas;
-export const tareasRelacionadas = obtenerTareasRelacionadas;
-export const listarTareasVencidas = obtenerTareasVencidas;
-export const tareasVencidas = obtenerTareasVencidas;

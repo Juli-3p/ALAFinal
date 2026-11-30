@@ -1,4 +1,4 @@
-import readline from 'readline';
+import readline, { Interface as ReadlineInterface } from 'readline';
 import { buscarTarea } from './Funciones/buscarTarea/buscarTarea';
 import { crearTarea, eliminarTarea, normalizarDificultad, normalizarEstado, ordenarTareas } from './Funciones/crearTarea/crearTarea';
 import { verTareas } from './Funciones/verTarea/verTarea';
@@ -7,98 +7,117 @@ import { obtenerEstadisticas } from './Funciones/estadisticas/estadisticas';
 import { obtenerTareasPrioridadAlta, obtenerTareasRelacionadas, obtenerTareasVencidas } from './Funciones/consultas/consultas';
 import type { Tarea, TareaInput } from './Tipos/tarea';
 import { mostrarDificultad } from './Estado/dificultad';
+import { esEntradaDificultadValida, esEntradaEstadoValida, validarFechaISO, validarOpcion, validarTextoOpcional, validarTitulo, validarIdentificador, validarBusqueda } from './Funciones/validacion/validacion';
+import {
+  mostrarError,
+  mostrarListaTareas,
+  mostrarMenuConsultas,
+  mostrarMenuOrdenamiento,
+  mostrarMenuPrincipal,
+  mostrarMensaje,
+  mostrarCreacionIniciada,
+  mostrarTareaCreada,
+  mostrarTareaEliminada,
+  mostrarTareasCargadas,
+  mostrarEstadisticasEnConsola,
+} from './Presentacion/presentacion';
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
-
-let tareas: Tarea[] = leerTareas(RUTA_TAREAS);
-
-function preguntar(mensaje: string): Promise<string> {
+// Encapsula una pregunta de readline para utilizar una interfaz basada en promesas.
+function preguntar(rl: ReadlineInterface, mensaje: string): Promise<string> {
   return new Promise((resolve) => {
     rl.question(mensaje, (respuesta) => resolve(respuesta));
   });
 }
 
+// Muestra una lista sin modificar las tareas almacenadas en memoria.
 function mostrarLista(lista: readonly Tarea[]): void {
-  if (lista.length === 0) {
-    console.log('No hay tareas registradas.');
-    return;
-  }
-
-  console.log('\nEstas son tus tareas:');
-  lista.forEach((tarea, indice) => {
-    console.log(`\n${indice + 1}. ${tarea.titulo}`);
-    console.log(`   ID: ${tarea.id}`);
-    console.log(`   Estado: ${tarea.estado}`);
-    console.log(`   Dificultad: ${mostrarDificultad(tarea.dificultad)}`);
-    console.log(`   Descripción: ${tarea.descripcion || 'Sin descripción'}`);
-    console.log(`   Fecha de creación: ${tarea.fechaCreacion.toISOString().slice(0, 10)}`);
-    console.log(`   Fecha de vencimiento: ${tarea.fechaVencimiento?.toISOString().slice(0, 10) || 'Sin fecha de vencimiento'}`);
-  });
+  mostrarListaTareas(lista);
 }
 
-function parsearFecha(valor: string): Date | undefined {
-  const texto = valor.trim();
-  if (!texto) return undefined;
-  const fecha = new Date(`${texto}T00:00:00.000Z`);
-  return Number.isNaN(fecha.getTime()) ? undefined : fecha;
-}
-
-async function crearTareaDesdePrompt(ahora: Date): Promise<void> {
+// Reúne los datos ingresados, crea la tarea y la persiste inmediatamente.
+async function crearTareaDesdePrompt(
+  rl: ReadlineInterface,
+  tareas: readonly Tarea[],
+  ahora: Date,
+): Promise<Tarea[]> {
   console.log('Creando una nueva tarea...');
 
-  const titulo = await preguntar('Ingrese el título: ');
-  const descripcion = await preguntar('Ingrese la descripción: ');
-  const estado = await preguntar('Ingrese el estado (pendiente, en_curso, terminada, cancelada): ');
-  const dificultad = await preguntar('Ingrese la dificultad (facil, medio, dificil): ');
-  const vencimiento = await preguntar('Ingrese la fecha de vencimiento (YYYY-MM-DD, opcional): ');
+  const tituloTexto = await preguntar(rl, 'Ingrese el título: ');
+  const descripcionTexto = await preguntar(rl, 'Ingrese la descripción: ');
+  const estadoTexto = await preguntar(rl, 'Ingrese el estado (pendiente, en_curso, terminada, cancelada): ');
+  const dificultadTexto = await preguntar(rl, 'Ingrese la dificultad (facil, medio, dificil): ');
+  const vencimientoTexto = await preguntar(rl, 'Ingrese la fecha de vencimiento (YYYY-MM-DD, opcional): ');
 
-  const entrada: TareaInput = {
-    titulo: titulo.trim(),
-    descripcion: descripcion.trim(),
-    estado: normalizarEstado(estado),
-    dificultad: normalizarDificultad(dificultad),
-    fechaCreacion: new Date(ahora),
-    ultimaEdicion: new Date(ahora),
-    fechaVencimiento: parsearFecha(vencimiento),
-  };
+  try {
+    const titulo = validarTitulo(tituloTexto);
+    if (!esEntradaEstadoValida(estadoTexto)) {
+      throw new Error('El estado de la tarea no es válido.');
+    }
+    if (!esEntradaDificultadValida(dificultadTexto)) {
+      throw new Error('La dificultad de la tarea no es válida.');
+    }
 
-  tareas = crearTarea(tareas, entrada);
-  escribirTareas(tareas, RUTA_TAREAS);
-  console.log(`Tarea creada: ${entrada.titulo}`);
+    const estadoNormalizado = normalizarEstado(estadoTexto);
+    const dificultadNormalizada = normalizarDificultad(dificultadTexto);
+
+    const entrada: TareaInput = {
+      titulo,
+      descripcion: validarTextoOpcional(descripcionTexto),
+      estado: estadoNormalizado,
+      dificultad: dificultadNormalizada,
+      fechaCreacion: new Date(ahora),
+      ultimaEdicion: new Date(ahora),
+      fechaVencimiento: validarFechaISO(vencimientoTexto),
+    };
+
+    const nuevasTareas = crearTarea(tareas, entrada);
+    escribirTareas(nuevasTareas, RUTA_TAREAS);
+    mostrarTareaCreada(entrada.titulo);
+    return nuevasTareas;
+  } catch (error) {
+    const mensaje = error instanceof Error ? error.message : 'Datos inválidos.';
+    mostrarError(`No se pudo crear la tarea: ${mensaje}`);
+    return [...tareas];
+  }
 }
 
-async function buscarTareaDesdePrompt(): Promise<void> {
-  const busqueda = await preguntar('Ingrese el título o referencia a buscar: ');
+async function buscarTareaDesdePrompt(rl: ReadlineInterface, tareas: readonly Tarea[]): Promise<void> {
+  const busqueda = validarBusqueda(await preguntar(rl, 'Ingrese el título o referencia a buscar: '));
   const resultados = buscarTarea(tareas, busqueda);
   mostrarLista(resultados);
 }
 
-async function eliminarTareaDesdePrompt(): Promise<void> {
-  const id = await preguntar('Ingrese el ID de la tarea que desea eliminar: ');
-  const cantidadAnterior = tareas.length;
-  tareas = eliminarTarea(tareas, id);
+// Solicita un identificador y elimina físicamente la tarea si existe.
+async function eliminarTareaDesdePrompt(
+  rl: ReadlineInterface,
+  tareas: readonly Tarea[],
+): Promise<Tarea[]> {
+  const idTexto = await preguntar(rl, 'Ingrese el ID de la tarea que desea eliminar: ');
+  try {
+    const id = validarIdentificador(idTexto);
+    const nuevasTareas = eliminarTarea(tareas, id);
 
-  if (tareas.length === cantidadAnterior) {
-    console.log('No se encontró una tarea con ese ID.');
-    return;
+    if (nuevasTareas.length === tareas.length) {
+      mostrarMensaje('No se encontró una tarea con ese ID.');
+      return [...tareas];
+    }
+
+    escribirTareas(nuevasTareas, RUTA_TAREAS);
+    mostrarTareaEliminada();
+    return nuevasTareas;
+  } catch (error) {
+    const mensaje = error instanceof Error ? error.message : 'ID inválido.';
+    mostrarError(`No se pudo eliminar la tarea: ${mensaje}`);
+    return [...tareas];
   }
-
-  escribirTareas(tareas, RUTA_TAREAS);
-  console.log('Tarea eliminada correctamente.');
 }
 
-async function ordenarTareasDesdePrompt(): Promise<void> {
-  console.log('\nOrdenar tareas por:');
-  console.log('[1] - Título');
-  console.log('[2] - Fecha de vencimiento');
-  console.log('[3] - Fecha de creación');
-  console.log('[4] - Dificultad');
+// Obtiene el atributo y la dirección elegidos antes de mostrar el resultado ordenado.
+async function ordenarTareasDesdePrompt(rl: ReadlineInterface, tareas: readonly Tarea[]): Promise<void> {
+  mostrarMenuOrdenamiento();
 
-  const atributo = await preguntar('Seleccione un atributo: ');
-  const direccionTexto = await preguntar('Dirección ([1] ascendente, [2] descendente): ');
+  const atributo = await preguntar(rl, 'Seleccione un atributo: ');
+  const direccionTexto = await preguntar(rl, 'Dirección ([1] ascendente, [2] descendente): ');
   const direccion: 'asc' | 'desc' = direccionTexto.trim() === '2' ? 'desc' : 'asc';
 
   const criterios = {
@@ -108,121 +127,122 @@ async function ordenarTareasDesdePrompt(): Promise<void> {
     '4': 'dificultad',
   } as const;
 
-  const criterio = criterios[atributo.trim() as keyof typeof criterios];
+  const opcionValida = validarOpcion(atributo, ['1', '2', '3', '4']);
+  const criterio = opcionValida
+    ? criterios[String(opcionValida) as keyof typeof criterios]
+    : undefined;
+
   if (!criterio) {
-    console.log('Atributo de ordenamiento inválido.');
+    mostrarMensaje('Atributo de ordenamiento inválido.');
     return;
   }
 
   mostrarLista(ordenarTareas(tareas, criterio, direccion));
 }
 
-function mostrarEstadisticas(): void {
-  const estadisticas = obtenerEstadisticas(tareas);
-
-  console.log('\nEstadísticas de tareas');
-  console.log(`Total: ${estadisticas.total}`);
-
-  console.log('\nPor estado:');
-  estadisticas.porEstado.forEach(({ categoria, cantidad, porcentaje }) => {
-    console.log(`  ${categoria}: ${cantidad} (${porcentaje.toFixed(1)}%)`);
-  });
-
-  console.log('\nPor dificultad:');
-  estadisticas.porDificultad.forEach(({ categoria, cantidad, porcentaje }) => {
-    console.log(`  ${mostrarDificultad(categoria)}: ${cantidad} (${porcentaje.toFixed(1)}%)`);
-  });
+// Presenta el total y las distribuciones calculadas por estado y dificultad.
+function mostrarEstadisticas(tareas: readonly Tarea[]): void {
+  mostrarEstadisticasEnConsola(obtenerEstadisticas(tareas));
 }
 
-async function mostrarConsultas(): Promise<void> {
-  console.log('\nConsultas e inferencias');
-  console.log('[1] - Tareas de prioridad alta');
-  console.log('[2] - Tareas relacionadas a una tarea');
-  console.log('[3] - Tareas vencidas');
+// Permite ejecutar consultas derivadas sobre dificultad, relaciones y vencimiento.
+async function mostrarConsultas(rl: ReadlineInterface, tareas: readonly Tarea[]): Promise<void> {
+  mostrarMenuConsultas();
 
-  const opcion = await preguntar('Seleccione una consulta: ');
+  const opcionTexto = await preguntar(rl, 'Seleccione una consulta: ');
+  const opcion = validarOpcion(opcionTexto, ['1', '2', '3']);
 
-  if (opcion.trim() === '1') {
+  if (opcion === 1) {
     mostrarLista(obtenerTareasPrioridadAlta(tareas));
-  } else if (opcion.trim() === '2') {
-    const referencia = await preguntar('Ingrese el ID o título de la tarea: ');
+  } else if (opcion === 2) {
+    const referencia = (await preguntar(rl, 'Ingrese el ID o título de la tarea: ')).trim();
+    if (!referencia) {
+      mostrarMensaje('Debe ingresar una referencia válida.');
+      return;
+    }
+
     const origen = tareas.find((tarea) => tarea.id === referencia.trim())
       ?? buscarTarea(tareas, referencia)[0];
 
     if (!origen) {
-      console.log('No se encontró la tarea de referencia.');
+      mostrarMensaje('No se encontró la tarea de referencia.');
       return;
     }
 
     mostrarLista(obtenerTareasRelacionadas(tareas, origen));
-  } else if (opcion.trim() === '3') {
+  } else if (opcion === 3) {
     mostrarLista(obtenerTareasVencidas(tareas));
   } else {
-    console.log('Consulta inválida.');
+    mostrarMensaje('Consulta inválida.');
   }
 }
 
-async function menu(): Promise<void> {
+// Imprime las opciones disponibles sin ejecutar ninguna acción.
+function mostrarMenuPrincipal(): void {
+  mostrarMenuPrincipal();
+}
+
+// Ejecuta exactamente una acción asociada a la opción seleccionada.
+async function ejecutarOpcionMenu(
+  rl: ReadlineInterface,
+  tareas: readonly Tarea[],
+  opcion: number,
+): Promise<Tarea[]> {
+  switch (opcion) {
+    case 1:
+      mostrarLista(verTareas(tareas, 'todas'));
+      break;
+    case 2:
+      return crearTareaDesdePrompt(rl, tareas, new Date());
+    case 3:
+      await buscarTareaDesdePrompt(rl, tareas);
+      break;
+    case 4:
+      return eliminarTareaDesdePrompt(rl, tareas);
+    case 5:
+      await ordenarTareasDesdePrompt(rl, tareas);
+      break;
+    case 6:
+      mostrarEstadisticas(tareas);
+      break;
+    case 7:
+      await mostrarConsultas(rl, tareas);
+      break;
+    case 8:
+      mostrarMensaje('Saliendo del programa...');
+      rl.close();
+      break;
+    default:
+      mostrarMensaje('Opción inválida, por favor seleccione una opción válida.');
+  }
+
+  return [...tareas];
+}
+
+async function menu(rl: ReadlineInterface, tareasIniciales: readonly Tarea[]): Promise<void> {
   let opcion = 0;
+  let tareas = [...tareasIniciales];
 
   do {
-    console.log('\nHola Usuario');
-    console.log('¿Qué desea hacer?');
-    console.log('--------------------------------');
-    console.log('[1] - Ver tareas');
-    console.log('[2] - Crear tarea');
-    console.log('[3] - Buscar tarea');
-    console.log('[4] - Eliminar tarea');
-    console.log('[5] - Ordenar tareas');
-    console.log('[6] - Ver estadísticas');
-    console.log('[7] - Consultas e inferencias');
-    console.log('[8] - Salir');
-
-    const respuesta = await preguntar('Seleccione una opción: ');
-    opcion = Number.parseInt(respuesta, 10);
-
-    switch (opcion) {
-      case 1:
-        mostrarLista(verTareas(tareas, 'todas'));
-        break;
-      case 2:
-        await crearTareaDesdePrompt(new Date());
-        break;
-      case 3:
-        await buscarTareaDesdePrompt();
-        break;
-      case 4:
-        await eliminarTareaDesdePrompt();
-        break;
-      case 5:
-        await ordenarTareasDesdePrompt();
-        break;
-      case 6:
-        mostrarEstadisticas();
-        break;
-      case 7:
-        await mostrarConsultas();
-        break;
-      case 8:
-        console.log('Saliendo del programa...');
-        rl.close();
-        break;
-      default:
-        console.log('Opción inválida, por favor seleccione una opción válida.');
-    }
+    mostrarMenuPrincipal();
+    const respuesta = await preguntar(rl, 'Seleccione una opción: ');
+    const opcionValida = validarOpcion(respuesta, ['1','2','3','4','5','6','7','8']);
+    opcion = opcionValida ?? 0;
+    tareas = await ejecutarOpcionMenu(rl, tareas, opcion);
   } while (opcion !== 8);
 }
 
-async function iniciarAplicacion() {
-  try {
-    tareas = await leerTareas();
-    console.log(`Se han cargado ${tareas.length} tareas.`);
-  } catch (error) {
-    console.error('Error al leer el archivo de tareas:', error);
-  }
+// Carga las tareas una vez y controla los errores generales del menú.
+function iniciarAplicacion(): void {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  const tareas = leerTareas(RUTA_TAREAS);
 
-  menu().catch((error) => {
-    console.error('Ocurrió un error:', error);
+  console.log(`Se han cargado ${tareas.length} tareas.`);
+  menu(rl, tareas).catch((error) => {
+    mostrarError(`Ocurrió un error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
     rl.close();
   });
 }

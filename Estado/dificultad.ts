@@ -14,6 +14,7 @@ export const estado = Object.freeze({
   cancelada: Estados.cancelada,
 });
 
+// Convierte el nivel interno a una representación visual de estrellas para la consola.
 export function mostrarDificultad(dificultad: DificultadTarea): string {
   switch (dificultad) {
     case Dificultades.facil:

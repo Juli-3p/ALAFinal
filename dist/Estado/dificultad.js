@@ -14,6 +14,7 @@ exports.estado = Object.freeze({
     terminada: tarea_1.Estados.terminada,
     cancelada: tarea_1.Estados.cancelada,
 });
+// Convierte el nivel interno a una representación visual de estrellas para la consola.
 function mostrarDificultad(dificultad) {
     switch (dificultad) {
         case tarea_1.Dificultades.facil:
