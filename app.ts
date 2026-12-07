@@ -13,14 +13,16 @@ import {
   mostrarListaTareas,
   mostrarMenuConsultas,
   mostrarMenuOrdenamiento,
-  mostrarMenuPrincipal,
+  mostrarMenuPrincipal as mostrarMenuPrincipalConsola,
   mostrarMensaje,
-  mostrarCreacionIniciada,
   mostrarTareaCreada,
   mostrarTareaEliminada,
   mostrarTareasCargadas,
   mostrarEstadisticasEnConsola,
+  mostrarCreacionIniciada,
 } from './Presentacion/presentacion';
+
+// Punto de entrada de la aplicación: configura consola, carga operaciones y controla el menú.
 
 // Encapsula una pregunta de readline para utilizar una interfaz basada en promesas.
 function preguntar(rl: ReadlineInterface, mensaje: string): Promise<string> {
@@ -34,7 +36,7 @@ function mostrarLista(lista: readonly Tarea[]): void {
   mostrarListaTareas(lista);
 }
 
-// Reúne los datos ingresados, crea la tarea y la persiste inmediatamente.
+// Reúne datos del usuario, valida entradas y delega la creación a la capa de negocio.
 async function crearTareaDesdePrompt(
   rl: ReadlineInterface,
   tareas: readonly Tarea[],
@@ -81,6 +83,7 @@ async function crearTareaDesdePrompt(
   }
 }
 
+// Busca por título o referencia y delega la presentación de los resultados.
 async function buscarTareaDesdePrompt(rl: ReadlineInterface, tareas: readonly Tarea[]): Promise<void> {
   const busqueda = validarBusqueda(await preguntar(rl, 'Ingrese el título o referencia a buscar: '));
   const resultados = buscarTarea(tareas, busqueda);
@@ -179,10 +182,10 @@ async function mostrarConsultas(rl: ReadlineInterface, tareas: readonly Tarea[])
 
 // Imprime las opciones disponibles sin ejecutar ninguna acción.
 function mostrarMenuPrincipal(): void {
-  mostrarMenuPrincipal();
+  mostrarMenuPrincipalConsola();
 }
 
-// Ejecuta exactamente una acción asociada a la opción seleccionada.
+// Ejecuta una acción del menú sin mezclar persistencia o cálculo con impresión de resultados.
 async function ejecutarOpcionMenu(
   rl: ReadlineInterface,
   tareas: readonly Tarea[],
@@ -238,10 +241,8 @@ function iniciarAplicacion(): void {
     input: process.stdin,
     output: process.stdout,
   });
-  const tareas = leerTareas(RUTA_TAREAS);
 
-  console.log(`Se han cargado ${tareas.length} tareas.`);
-  menu(rl, tareas).catch((error) => {
+  menu(rl, []).catch((error) => {
     mostrarError(`Ocurrió un error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
     rl.close();
   });

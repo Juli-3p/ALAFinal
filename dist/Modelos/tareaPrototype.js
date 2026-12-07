@@ -3,17 +3,22 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.tareaPrototype = void 0;
 exports.crearInstanciaTarea = crearInstanciaTarea;
 const crearTarea_1 = require("../Funciones/crearTarea/crearTarea");
-const dificultad_1 = require("../Estado/dificultad");
+const validacion_1 = require("../Funciones/validacion/validacion");
 exports.tareaPrototype = {
-    mostrarInfo() {
-        console.log(`Título: ${this.titulo}`);
-        console.log(`Descripción: ${this.descripcion}`);
-        console.log(`Estado: ${this.estado}`);
-        console.log(`Dificultad: ${(0, dificultad_1.mostrarDificultad)(this.dificultad)}`);
-        console.log(`Fecha de creación: ${this.fechaCreacion.toISOString()}`);
+    obtenerInfo() {
+        return [
+            `Título: ${this.titulo}`,
+            `Descripción: ${this.descripcion}`,
+            `Estado: ${this.estado}`,
+            `Dificultad: ${this.dificultad}`,
+            `Fecha de creación: ${this.fechaCreacion.toISOString()}`,
+        ].join('\n');
     },
     cambiarEstado(nuevoEstado) {
-        return { ...this, estado: nuevoEstado, ultimaEdicion: new Date() };
+        if (!(0, validacion_1.esEntradaEstadoValida)(nuevoEstado)) {
+            throw new Error('El estado de la tarea no es válido.');
+        }
+        return { ...this, estado: (0, crearTarea_1.normalizarEstado)(nuevoEstado), ultimaEdicion: new Date() };
     },
 };
 function crearInstanciaTarea(datos) {

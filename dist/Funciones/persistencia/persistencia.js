@@ -5,37 +5,41 @@ exports.leerTareas = leerTareas;
 exports.escribirTareas = escribirTareas;
 const node_fs_1 = require("node:fs");
 const node_path_1 = require("node:path");
+const validacion_1 = require("../validacion/validacion");
 exports.RUTA_TAREAS = (0, node_path_1.resolve)(process.cwd(), 'tareas.json');
 function convertirFechas(valor) {
-    var _a, _b;
-    if (!valor || typeof valor !== 'object') {
+    if (!valor || typeof valor !== 'object')
         return undefined;
-    }
     const dato = valor;
-    if (typeof dato.id !== 'string' || typeof dato.titulo !== 'string') {
+    if (typeof dato.id !== 'string' || !dato.id.trim())
+        return undefined;
+    try {
+        const titulo = (0, validacion_1.validarTitulo)(dato.titulo);
+        if (!(0, validacion_1.esEstadoValido)(dato.estado) || !(0, validacion_1.esDificultadValida)(dato.dificultad))
+            return undefined;
+        const fechaCreacion = new Date(typeof dato.fechaCreacion === 'string' ? dato.fechaCreacion : '');
+        const ultimaEdicion = new Date(typeof dato.ultimaEdicion === 'string' ? dato.ultimaEdicion : '');
+        const fechaVencimiento = dato.fechaVencimiento
+            ? new Date(String(dato.fechaVencimiento))
+            : undefined;
+        if (Number.isNaN(fechaCreacion.getTime()) || Number.isNaN(ultimaEdicion.getTime()))
+            return undefined;
+        if (fechaVencimiento && Number.isNaN(fechaVencimiento.getTime()))
+            return undefined;
+        return {
+            id: dato.id,
+            titulo,
+            descripcion: typeof dato.descripcion === 'string' ? dato.descripcion.trim() : '',
+            estado: dato.estado,
+            fechaCreacion,
+            ultimaEdicion,
+            fechaVencimiento,
+            dificultad: dato.dificultad,
+        };
+    }
+    catch {
         return undefined;
     }
-    const fechaCreacion = new Date(String((_a = dato.fechaCreacion) !== null && _a !== void 0 ? _a : ''));
-    const ultimaEdicion = new Date(String((_b = dato.ultimaEdicion) !== null && _b !== void 0 ? _b : ''));
-    const fechaVencimiento = dato.fechaVencimiento
-        ? new Date(String(dato.fechaVencimiento))
-        : undefined;
-    if (Number.isNaN(fechaCreacion.getTime()) || Number.isNaN(ultimaEdicion.getTime())) {
-        return undefined;
-    }
-    if (fechaVencimiento && Number.isNaN(fechaVencimiento.getTime())) {
-        return undefined;
-    }
-    return {
-        id: dato.id,
-        titulo: dato.titulo,
-        descripcion: typeof dato.descripcion === 'string' ? dato.descripcion : '',
-        estado: dato.estado,
-        fechaCreacion,
-        ultimaEdicion,
-        fechaVencimiento,
-        dificultad: dato.dificultad,
-    };
 }
 // Lee y valida que el contenido raíz sea una colección JSON.
 function leerContenidoJson(ruta) {

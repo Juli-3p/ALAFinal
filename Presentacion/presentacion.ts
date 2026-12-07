@@ -1,6 +1,9 @@
 import type { Tarea } from '../Tipos/tarea';
 import { mostrarDificultad } from '../Estado/dificultad';
 
+// Esta capa solo presenta información; no calcula ni modifica el dominio de tareas.
+
+// Imprime una colección en formato legible, sin alterar sus elementos.
 export function mostrarListaTareas(lista: readonly Tarea[]): void {
   if (lista.length === 0) {
     console.log('No hay tareas registradas.');
@@ -33,6 +36,7 @@ export function mostrarMenuPrincipal(): void {
   console.log('[8] - Salir');
 }
 
+// Imprime el resultado de estadísticas calculado por la capa de negocio.
 export function mostrarEstadisticasEnConsola(estadisticas: {
   total: number;
   porEstado: readonly { categoria: string; cantidad: number; porcentaje: number }[];

@@ -11,6 +11,7 @@ exports.crearInstanciaTarea = crearInstanciaTarea;
 exports.eliminarTarea = eliminarTarea;
 const node_crypto_1 = require("node:crypto");
 const tarea_1 = require("../../Tipos/tarea");
+const validacion_1 = require("../validacion/validacion");
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 // Genera UUID hasta encontrar uno que no esté registrado en la colección actual.
 function generarIdUnico(tareas) {
@@ -71,19 +72,35 @@ function resolverIdTarea(tareas, datos) {
 }
 // Crea una nueva instancia sin modificar el arreglo recibido.
 function crearTarea(tareas, datos) {
-    var _a;
     const titulo = obtenerTituloValido(datos);
     const fechas = obtenerFechasTarea(datos);
     const id = resolverIdTarea(tareas, datos);
+    const estado = typeof datos.estado === 'string' ? normalizarEstado(datos.estado) : tarea_1.Estados.pendiente;
+    const dificultad = typeof datos.dificultad === 'string' ? normalizarDificultad(datos.dificultad) : tarea_1.Dificultades.facil;
+    if (datos.estado !== undefined && typeof datos.estado !== 'string') {
+        throw new Error('El estado debe ser texto.');
+    }
+    if (datos.estado !== undefined && !(0, validacion_1.esEntradaEstadoValida)(datos.estado)) {
+        throw new Error('El estado de la tarea no es válido.');
+    }
+    if (datos.dificultad !== undefined && typeof datos.dificultad !== 'string') {
+        throw new Error('La dificultad debe ser texto.');
+    }
+    if (datos.dificultad !== undefined && !(0, validacion_1.esEntradaDificultadValida)(datos.dificultad)) {
+        throw new Error('La dificultad de la tarea no es válida.');
+    }
+    if (datos.descripcion !== undefined && typeof datos.descripcion !== 'string') {
+        throw new Error('La descripción debe ser texto.');
+    }
     const nuevaTarea = Object.freeze({
         id,
         titulo,
-        descripcion: ((_a = datos.descripcion) !== null && _a !== void 0 ? _a : '').trim(),
-        estado: normalizarEstado(typeof datos.estado === 'string' ? datos.estado : undefined),
+        descripcion: typeof datos.descripcion === 'string' ? datos.descripcion.trim() : '',
+        estado,
+        dificultad,
         fechaCreacion: fechas.fechaCreacion,
         ultimaEdicion: fechas.ultimaEdicion,
         fechaVencimiento: fechas.fechaVencimiento,
-        dificultad: normalizarDificultad(typeof datos.dificultad === 'string' ? datos.dificultad : undefined),
     });
     return [...tareas, nuevaTarea];
 }

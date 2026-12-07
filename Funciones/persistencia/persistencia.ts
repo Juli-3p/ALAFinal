@@ -59,13 +59,16 @@ function leerContenidoJson(ruta: string): unknown[] {
 }
 
 // Lee el archivo completo; si no existe o está dañado, devuelve una colección vacía.
+// Carga el archivo y conserva únicamente tareas válidas para la aplicación.
 export function leerTareas(ruta: string = RUTA_TAREAS): Tarea[] {
   const contenido = leerContenidoJson(ruta);
 
   return contenido.map(convertirFechas).filter((tarea): tarea is Tarea => tarea !== undefined);
 }
 
-// Serializa todas las tareas como JSON legible.
+// Serializa todas las tareas con formato legible sin mutar la colección recibida.
 export function escribirTareas(tareas: readonly Tarea[], ruta: string = RUTA_TAREAS): void {
   writeFileSync(ruta, JSON.stringify(tareas, null, 2), 'utf8');
 }
+
+// Lee JSON con manejo seguro: devuelve una colección vacía ante errores.

@@ -8,7 +8,7 @@ import type {
   TareaUpdate,
 } from '../../Tipos/tarea';
 import { Dificultades, Estados } from '../../Tipos/tarea';
-import { esDificultadValida, esEstadoValido, esEntradaDificultadValida, esEntradaEstadoValido, validarTitulo } from '../../Funciones/validacion/validacion';
+import { esEntradaDificultadValida, esEntradaEstadoValida } from '../validacion/validacion';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -89,7 +89,7 @@ export function crearTarea(tareas: readonly Tarea[], datos: TareaInput): Tarea[]
   if (datos.estado !== undefined && typeof datos.estado !== 'string') {
     throw new Error('El estado debe ser texto.');
   }
-  if (datos.estado !== undefined && !esEntradaEstadoValido(datos.estado)) {
+  if (datos.estado !== undefined && !esEntradaEstadoValida(datos.estado)) {
     throw new Error('El estado de la tarea no es válido.');
   }
   if (datos.dificultad !== undefined && typeof datos.dificultad !== 'string') {

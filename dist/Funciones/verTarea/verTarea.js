@@ -1,19 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.verTareas = void 0;
-exports.mostrarMenuVerTareas = mostrarMenuVerTareas;
 exports.normalizarFiltro = normalizarFiltro;
 exports.filtrarTareas = filtrarTareas;
 exports.verTarea = verTarea;
 const crearTarea_1 = require("../crearTarea/crearTarea");
-function mostrarMenuVerTareas() {
-    console.log('\nVer tareas:');
-    console.log('[1] - Todas');
-    console.log('[2] - Pendientes');
-    console.log('[3] - En curso');
-    console.log('[4] - Terminadas');
-    console.log('[5] - Canceladas');
-}
 function normalizarFiltro(filtro) {
     const valor = filtro.trim().toLowerCase();
     if (!valor || valor === 'todas' || valor === '1')

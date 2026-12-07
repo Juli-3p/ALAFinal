@@ -1,15 +1,7 @@
 import type { FiltroTarea, Tarea } from '../../Tipos/tarea';
 import { normalizarEstado } from '../crearTarea/crearTarea';
 
-export function mostrarMenuVerTareas(): void {
-  console.log('\nVer tareas:');
-  console.log('[1] - Todas');
-  console.log('[2] - Pendientes');
-  console.log('[3] - En curso');
-  console.log('[4] - Terminadas');
-  console.log('[5] - Canceladas');
-}
-
+// Convierte nombres o números de filtro a un estado válido reconocible por el dominio.
 export function normalizarFiltro(filtro: string): FiltroTarea {
   const valor = filtro.trim().toLowerCase();
 
@@ -29,6 +21,7 @@ export function filtrarTareas(tareas: readonly Tarea[], filtro: string = 'todas'
     return [...tareas];
   }
 
+  // Devuelve una copia filtrada sin modificar el arreglo original de tareas.
   return tareas.filter((tarea) => tarea.estado === normalizarEstado(filtroNormalizado));
 }
 

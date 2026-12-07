@@ -16,6 +16,20 @@ export function validarTextoOpcional(valor: unknown): string {
   return typeof valor === 'string' ? valor.trim() : '';
 }
 
+// Valida texto con longitud mínima implícita: conserva espacios solo si hay contenido real.
+export function validarTextoObligatorio(valor: unknown): string {
+  if (typeof valor !== 'string') {
+    throw new Error('El texto debe ser una cadena.');
+  }
+
+  const texto = valor.trim();
+  if (!texto) {
+    throw new Error('El texto no puede estar vacío.');
+  }
+
+  return texto;
+}
+
 export function validarFechaISO(valor: unknown): Date | undefined {
   if (typeof valor !== 'string') return undefined;
 
