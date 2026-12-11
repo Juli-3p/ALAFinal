@@ -12,6 +12,7 @@ const estadisticas_1 = require("./Funciones/estadisticas/estadisticas");
 const consultas_1 = require("./Funciones/consultas/consultas");
 const validacion_1 = require("./Funciones/validacion/validacion");
 const presentacion_1 = require("./Presentacion/presentacion");
+// Punto de entrada de la aplicación: configura consola, carga operaciones y controla el menú.
 // Encapsula una pregunta de readline para utilizar una interfaz basada en promesas.
 function preguntar(rl, mensaje) {
     return new Promise((resolve) => {
@@ -22,7 +23,7 @@ function preguntar(rl, mensaje) {
 function mostrarLista(lista) {
     (0, presentacion_1.mostrarListaTareas)(lista);
 }
-// Reúne los datos ingresados, crea la tarea y la persiste inmediatamente.
+// Reúne datos del usuario, valida entradas y delega la creación a la capa de negocio.
 async function crearTareaDesdePrompt(rl, tareas, ahora) {
     console.log('Creando una nueva tarea...');
     const tituloTexto = await preguntar(rl, 'Ingrese el título: ');
@@ -60,6 +61,7 @@ async function crearTareaDesdePrompt(rl, tareas, ahora) {
         return [...tareas];
     }
 }
+// Busca por título o referencia y delega la presentación de los resultados.
 async function buscarTareaDesdePrompt(rl, tareas) {
     const busqueda = (0, validacion_1.validarBusqueda)(await preguntar(rl, 'Ingrese el título o referencia a buscar: '));
     const resultados = (0, buscarTarea_1.buscarTarea)(tareas, busqueda);
@@ -144,7 +146,7 @@ async function mostrarConsultas(rl, tareas) {
 function mostrarMenuPrincipal() {
     (0, presentacion_1.mostrarMenuPrincipal)();
 }
-// Ejecuta exactamente una acción asociada a la opción seleccionada.
+// Ejecuta una acción del menú sin mezclar persistencia o cálculo con impresión de resultados.
 async function ejecutarOpcionMenu(rl, tareas, opcion) {
     switch (opcion) {
         case 1:

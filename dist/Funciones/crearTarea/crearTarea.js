@@ -115,8 +115,7 @@ function filtrarTareas(tareas, filtro = 'todas') {
 function ordenarTareas(tareas, criterio = 'fechaCreacion', direccion = 'asc') {
     const copia = [...tareas];
     const valor = (tarea) => {
-        var _a;
-        var _b;
+        var _a, _b;
         switch (criterio) {
             case 'titulo':
                 return tarea.titulo.toLowerCase();

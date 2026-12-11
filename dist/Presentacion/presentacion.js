@@ -12,6 +12,8 @@ exports.mostrarTareaCreada = mostrarTareaCreada;
 exports.mostrarTareaEliminada = mostrarTareaEliminada;
 exports.mostrarTareasCargadas = mostrarTareasCargadas;
 const dificultad_1 = require("../Estado/dificultad");
+// Esta capa solo presenta información; no calcula ni modifica el dominio de tareas.
+// Imprime una colección en formato legible, sin alterar sus elementos.
 function mostrarListaTareas(lista) {
     if (lista.length === 0) {
         console.log('No hay tareas registradas.');
@@ -19,8 +21,7 @@ function mostrarListaTareas(lista) {
     }
     console.log('\nEstas son tus tareas:');
     lista.forEach((tarea, indice) => {
-        var _a;
-        var _b;
+        var _a, _b;
         console.log(`\n${indice + 1}. ${tarea.titulo}`);
         console.log(`   ID: ${tarea.id}`);
         console.log(`   Estado: ${tarea.estado}`);
@@ -43,6 +44,7 @@ function mostrarMenuPrincipal() {
     console.log('[7] - Consultas e inferencias');
     console.log('[8] - Salir');
 }
+// Imprime el resultado de estadísticas calculado por la capa de negocio.
 function mostrarEstadisticasEnConsola(estadisticas) {
     console.log('\nEstadísticas de tareas');
     console.log(`Total: ${estadisticas.total}`);

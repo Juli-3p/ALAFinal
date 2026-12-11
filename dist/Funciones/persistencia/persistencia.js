@@ -58,12 +58,14 @@ function leerContenidoJson(ruta) {
     }
 }
 // Lee el archivo completo; si no existe o está dañado, devuelve una colección vacía.
+// Carga el archivo y conserva únicamente tareas válidas para la aplicación.
 function leerTareas(ruta = exports.RUTA_TAREAS) {
     const contenido = leerContenidoJson(ruta);
     return contenido.map(convertirFechas).filter((tarea) => tarea !== undefined);
 }
-// Serializa todas las tareas como JSON legible.
+// Serializa todas las tareas con formato legible sin mutar la colección recibida.
 function escribirTareas(tareas, ruta = exports.RUTA_TAREAS) {
     (0, node_fs_1.writeFileSync)(ruta, JSON.stringify(tareas, null, 2), 'utf8');
 }
+// Lee JSON con manejo seguro: devuelve una colección vacía ante errores.
 //# sourceMappingURL=persistencia.js.map

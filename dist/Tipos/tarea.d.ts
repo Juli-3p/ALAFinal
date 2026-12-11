@@ -1,13 +1,13 @@
 export declare const Estados: Readonly<{
-    readonly pendiente: 'pendiente';
-    readonly en_curso: 'en_curso';
-    readonly terminada: 'terminada';
-    readonly cancelada: 'cancelada';
+    readonly pendiente: "pendiente";
+    readonly en_curso: "en_curso";
+    readonly terminada: "terminada";
+    readonly cancelada: "cancelada";
 }>;
 export declare const Dificultades: Readonly<{
-    readonly facil: 'facil';
-    readonly medio: 'medio';
-    readonly dificil: 'dificil';
+    readonly facil: "facil";
+    readonly medio: "medio";
+    readonly dificil: "dificil";
 }>;
 export type EstadoTarea = typeof Estados[keyof typeof Estados];
 export type DificultadTarea = typeof Dificultades[keyof typeof Dificultades];

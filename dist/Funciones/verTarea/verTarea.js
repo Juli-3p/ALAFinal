@@ -5,6 +5,7 @@ exports.normalizarFiltro = normalizarFiltro;
 exports.filtrarTareas = filtrarTareas;
 exports.verTarea = verTarea;
 const crearTarea_1 = require("../crearTarea/crearTarea");
+// Convierte nombres o números de filtro a un estado válido reconocible por el dominio.
 function normalizarFiltro(filtro) {
     const valor = filtro.trim().toLowerCase();
     if (!valor || valor === 'todas' || valor === '1')
@@ -24,6 +25,7 @@ function filtrarTareas(tareas, filtro = 'todas') {
     if (filtroNormalizado === 'todas') {
         return [...tareas];
     }
+    // Devuelve una copia filtrada sin modificar el arreglo original de tareas.
     return tareas.filter((tarea) => tarea.estado === (0, crearTarea_1.normalizarEstado)(filtroNormalizado));
 }
 function verTarea(tareas, filtro = 'todas') {

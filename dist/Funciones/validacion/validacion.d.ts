@@ -1,5 +1,6 @@
 export declare function validarTitulo(valor: unknown): string;
 export declare function validarTextoOpcional(valor: unknown): string;
+export declare function validarTextoObligatorio(valor: unknown): string;
 export declare function validarFechaISO(valor: unknown): Date | undefined;
 export declare function validarOpcion(valor: unknown, opciones: readonly string[]): number | undefined;
 export declare function esEstadoValido(valor: unknown): valor is 'pendiente' | 'en_curso' | 'terminada' | 'cancelada';

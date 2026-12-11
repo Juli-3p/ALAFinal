@@ -8,8 +8,7 @@ function obtenerTareasPrioridadAlta(tareas) {
     return tareas.filter((tarea) => tarea.dificultad === 'dificil');
 }
 function palabrasRelacionadas(texto) {
-    var _a;
-    var _b;
+    var _a, _b;
     return new Set((_b = (_a = texto
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')

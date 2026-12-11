@@ -1,12 +1,12 @@
 [
   {
-    "id": "cef13b51-9237-484d-90be-d4be2d4d2c7c",
-    "titulo": "Matematica",
-    "descripcion": "cochino wacala",
+    "id": "c5b9a8f6-f245-426a-84fa-22786b1777a7",
+    "titulo": "pdep",
+    "descripcion": "futura promocion",
     "estado": "pendiente",
-    "fechaCreacion": "2026-11-29T22:58:18.238Z",
-    "ultimaEdicion": "2026-11-29T22:58:18.238Z",
-    "fechaVencimiento": "2026-12-12T00:00:00.000Z",
-    "dificultad": "dificil"
+    "dificultad": "medio",
+    "fechaCreacion": "2026-12-11T00:22:31.606Z",
+    "ultimaEdicion": "2026-12-11T00:22:31.606Z",
+    "fechaVencimiento": "2026-12-10T00:00:00.000Z"
   }
 ]

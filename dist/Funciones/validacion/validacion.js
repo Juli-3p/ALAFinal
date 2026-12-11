@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.validarTitulo = validarTitulo;
 exports.validarTextoOpcional = validarTextoOpcional;
+exports.validarTextoObligatorio = validarTextoObligatorio;
 exports.validarFechaISO = validarFechaISO;
 exports.validarOpcion = validarOpcion;
 exports.esEstadoValido = esEstadoValido;
@@ -23,6 +24,17 @@ function validarTitulo(valor) {
 }
 function validarTextoOpcional(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
+}
+// Valida texto con longitud mínima implícita: conserva espacios solo si hay contenido real.
+function validarTextoObligatorio(valor) {
+    if (typeof valor !== 'string') {
+        throw new Error('El texto debe ser una cadena.');
+    }
+    const texto = valor.trim();
+    if (!texto) {
+        throw new Error('El texto no puede estar vacío.');
+    }
+    return texto;
 }
 function validarFechaISO(valor) {
     if (typeof valor !== 'string')
