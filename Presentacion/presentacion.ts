@@ -32,8 +32,7 @@ export function mostrarMenuPrincipal(): void {
   console.log('[4] - Eliminar tarea');
   console.log('[5] - Ordenar tareas');
   console.log('[6] - Ver estadísticas');
-  console.log('[7] - Consultas e inferencias');
-  console.log('[8] - Salir');
+  console.log('[7] - Salir');
 }
 
 // Imprime el resultado de estadísticas calculado por la capa de negocio.
@@ -68,13 +67,6 @@ export function mostrarMenuOrdenamiento(): void {
   console.log('[2] - Fecha de vencimiento');
   console.log('[3] - Fecha de creación');
   console.log('[4] - Dificultad');
-}
-
-export function mostrarMenuConsultas(): void {
-  console.log('\nConsultas e inferencias');
-  console.log('[1] - Tareas de prioridad alta');
-  console.log('[2] - Tareas relacionadas a una tarea');
-  console.log('[3] - Tareas vencidas');
 }
 
 export function mostrarCreacionIniciada(): void {

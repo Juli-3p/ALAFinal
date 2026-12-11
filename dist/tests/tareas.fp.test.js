@@ -11,7 +11,6 @@ const node_path_1 = require("node:path");
 const crearTarea_1 = require("../Funciones/crearTarea/crearTarea");
 const persistencia_1 = require("../Funciones/persistencia/persistencia");
 const estadisticas_1 = require("../Funciones/estadisticas/estadisticas");
-const consultas_1 = require("../Funciones/consultas/consultas");
 const dificultad_1 = require("../Estado/dificultad");
 const baseDate = new Date('2026-01-10T00:00:00.000Z');
 const baseDate2 = new Date('2026-01-11T00:00:00.000Z');
@@ -176,16 +175,6 @@ const tarea2 = {
     strict_1.default.equal(estadisticas.total, 0);
     strict_1.default.ok(estadisticas.porEstado.every((item) => item.cantidad === 0 && item.porcentaje === 0));
     strict_1.default.ok(estadisticas.porDificultad.every((item) => item.cantidad === 0 && item.porcentaje === 0));
-});
-(0, node_test_1.default)('consulta tareas de prioridad alta, relacionadas y vencidas', () => {
-    const alta = { ...tarea1, id: 'alta', descripcion: 'Preparar entrega Java', dificultad: 'dificil' };
-    const relacionada = { ...tarea2, id: 'relacionada', titulo: 'Ejercicios Java', descripcion: 'Practicar Java', dificultad: 'medio' };
-    const vencida = { ...tarea2, id: 'vencida', fechaVencimiento: new Date('2025-01-01T00:00:00.000Z') };
-    const tareas = [alta, relacionada, vencida];
-    strict_1.default.deepEqual((0, consultas_1.obtenerTareasPrioridadAlta)(tareas), [alta]);
-    strict_1.default.deepEqual((0, consultas_1.obtenerTareasRelacionadas)(tareas, alta), [relacionada]);
-    strict_1.default.deepEqual((0, consultas_1.obtenerTareasVencidas)(tareas, new Date('2026-01-01T00:00:00.000Z')), [vencida]);
-    strict_1.default.deepEqual((0, consultas_1.obtenerTareasRelacionadas)(tareas, 'id-inexistente'), []);
 });
 (0, node_test_1.default)('muestra la dificultad con caracteres decorativos', () => {
     strict_1.default.equal((0, dificultad_1.mostrarDificultad)('facil'), '★☆☆ Fácil');

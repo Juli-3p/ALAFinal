@@ -7,6 +7,7 @@ function buscarTareaPorNombre(tareas, nombreBuscado) {
     if (termino === '') {
         return [...tareas];
     }
+    // Paradigma funcional: filter deriva resultados sin alterar la colección original.
     return tareas.filter((tarea) => tarea.titulo.toLowerCase().includes(termino));
 }
 exports.buscarTarea = buscarTareaPorNombre;

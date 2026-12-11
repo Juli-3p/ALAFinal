@@ -4,14 +4,12 @@ import { crearTarea, eliminarTarea, normalizarDificultad, normalizarEstado, orde
 import { verTareas } from './Funciones/verTarea/verTarea';
 import { escribirTareas, leerTareas, RUTA_TAREAS } from './Funciones/persistencia/persistencia';
 import { obtenerEstadisticas } from './Funciones/estadisticas/estadisticas';
-import { obtenerTareasPrioridadAlta, obtenerTareasRelacionadas, obtenerTareasVencidas } from './Funciones/consultas/consultas';
 import type { Tarea, TareaInput } from './Tipos/tarea';
 import { mostrarDificultad } from './Estado/dificultad';
 import { esEntradaDificultadValida, esEntradaEstadoValida, validarFechaISO, validarOpcion, validarTextoOpcional, validarTitulo, validarIdentificador, validarBusqueda } from './Funciones/validacion/validacion';
 import {
   mostrarError,
   mostrarListaTareas,
-  mostrarMenuConsultas,
   mostrarMenuOrdenamiento,
   mostrarMenuPrincipal as mostrarMenuPrincipalConsola,
   mostrarMensaje,
@@ -148,38 +146,6 @@ function mostrarEstadisticas(tareas: readonly Tarea[]): void {
   mostrarEstadisticasEnConsola(obtenerEstadisticas(tareas));
 }
 
-// Permite ejecutar consultas derivadas sobre dificultad, relaciones y vencimiento.
-async function mostrarConsultas(rl: ReadlineInterface, tareas: readonly Tarea[]): Promise<void> {
-  mostrarMenuConsultas();
-
-  const opcionTexto = await preguntar(rl, 'Seleccione una consulta: ');
-  const opcion = validarOpcion(opcionTexto, ['1', '2', '3']);
-
-  if (opcion === 1) {
-    mostrarLista(obtenerTareasPrioridadAlta(tareas));
-  } else if (opcion === 2) {
-    const referencia = (await preguntar(rl, 'Ingrese el ID o título de la tarea: ')).trim();
-    if (!referencia) {
-      mostrarMensaje('Debe ingresar una referencia válida.');
-      return;
-    }
-
-    const origen = tareas.find((tarea) => tarea.id === referencia.trim())
-      ?? buscarTarea(tareas, referencia)[0];
-
-    if (!origen) {
-      mostrarMensaje('No se encontró la tarea de referencia.');
-      return;
-    }
-
-    mostrarLista(obtenerTareasRelacionadas(tareas, origen));
-  } else if (opcion === 3) {
-    mostrarLista(obtenerTareasVencidas(tareas));
-  } else {
-    mostrarMensaje('Consulta inválida.');
-  }
-}
-
 // Imprime las opciones disponibles sin ejecutar ninguna acción.
 function mostrarMenuPrincipal(): void {
   mostrarMenuPrincipalConsola();
@@ -209,9 +175,6 @@ async function ejecutarOpcionMenu(
       mostrarEstadisticas(tareas);
       break;
     case 7:
-      await mostrarConsultas(rl, tareas);
-      break;
-    case 8:
       mostrarMensaje('Saliendo del programa...');
       rl.close();
       break;
@@ -229,10 +192,10 @@ async function menu(rl: ReadlineInterface, tareasIniciales: readonly Tarea[]): P
   do {
     mostrarMenuPrincipal();
     const respuesta = await preguntar(rl, 'Seleccione una opción: ');
-    const opcionValida = validarOpcion(respuesta, ['1','2','3','4','5','6','7','8']);
+    const opcionValida = validarOpcion(respuesta, ['1','2','3','4','5','6','7']);
     opcion = opcionValida ?? 0;
     tareas = await ejecutarOpcionMenu(rl, tareas, opcion);
-  } while (opcion !== 8);
+  } while (opcion !== 7);
 }
 
 // Carga las tareas una vez y controla los errores generales del menú.

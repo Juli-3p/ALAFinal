@@ -17,7 +17,6 @@ export declare function mostrarEstadisticasEnConsola(estadisticas: {
 export declare function mostrarMensaje(mensaje: string): void;
 export declare function mostrarError(mensaje: string): void;
 export declare function mostrarMenuOrdenamiento(): void;
-export declare function mostrarMenuConsultas(): void;
 export declare function mostrarCreacionIniciada(): void;
 export declare function mostrarTareaCreada(titulo: string): void;
 export declare function mostrarTareaEliminada(): void;

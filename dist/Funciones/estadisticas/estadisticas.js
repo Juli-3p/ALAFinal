@@ -18,11 +18,13 @@ function obtenerTotalTareas(tareas) {
 // Produce cantidad y porcentaje para cada estado definido en el modelo.
 function obtenerEstadisticasPorEstado(tareas) {
     const total = tareas.length;
+    // Paradigma funcional: map calcula cada categoría a partir de la colección, sin modificarla.
     return Object.values(tarea_1.Estados).map((categoria) => calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.estado));
 }
 // Produce cantidad y porcentaje para cada nivel de dificultad.
 function obtenerEstadisticasPorDificultad(tareas) {
     const total = tareas.length;
+    // Paradigma funcional: map transforma los niveles en resultados estadísticos.
     return Object.values(tarea_1.Dificultades).map((categoria) => calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.dificultad));
 }
 function obtenerEstadisticas(tareas) {

@@ -33,6 +33,7 @@ export function obtenerTotalTareas(tareas: readonly Tarea[]): number {
 export function obtenerEstadisticasPorEstado(tareas: readonly Tarea[]): EstadisticaCategoria<EstadoTarea>[] {
   const total = tareas.length;
 
+  // Paradigma funcional: map calcula cada categoría a partir de la colección, sin modificarla.
   return Object.values(Estados).map((categoria) =>
     calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.estado),
   );
@@ -42,6 +43,7 @@ export function obtenerEstadisticasPorEstado(tareas: readonly Tarea[]): Estadist
 export function obtenerEstadisticasPorDificultad(tareas: readonly Tarea[]): EstadisticaCategoria<DificultadTarea>[] {
   const total = tareas.length;
 
+  // Paradigma funcional: map transforma los niveles en resultados estadísticos.
   return Object.values(Dificultades).map((categoria) =>
     calcularEstadisticaCategoria(tareas, categoria, (tarea) => tarea.dificultad),
   );

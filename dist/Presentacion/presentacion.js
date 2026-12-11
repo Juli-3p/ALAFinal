@@ -6,7 +6,6 @@ exports.mostrarEstadisticasEnConsola = mostrarEstadisticasEnConsola;
 exports.mostrarMensaje = mostrarMensaje;
 exports.mostrarError = mostrarError;
 exports.mostrarMenuOrdenamiento = mostrarMenuOrdenamiento;
-exports.mostrarMenuConsultas = mostrarMenuConsultas;
 exports.mostrarCreacionIniciada = mostrarCreacionIniciada;
 exports.mostrarTareaCreada = mostrarTareaCreada;
 exports.mostrarTareaEliminada = mostrarTareaEliminada;
@@ -41,8 +40,7 @@ function mostrarMenuPrincipal() {
     console.log('[4] - Eliminar tarea');
     console.log('[5] - Ordenar tareas');
     console.log('[6] - Ver estadísticas');
-    console.log('[7] - Consultas e inferencias');
-    console.log('[8] - Salir');
+    console.log('[7] - Salir');
 }
 // Imprime el resultado de estadísticas calculado por la capa de negocio.
 function mostrarEstadisticasEnConsola(estadisticas) {
@@ -69,12 +67,6 @@ function mostrarMenuOrdenamiento() {
     console.log('[2] - Fecha de vencimiento');
     console.log('[3] - Fecha de creación');
     console.log('[4] - Dificultad');
-}
-function mostrarMenuConsultas() {
-    console.log('\nConsultas e inferencias');
-    console.log('[1] - Tareas de prioridad alta');
-    console.log('[2] - Tareas relacionadas a una tarea');
-    console.log('[3] - Tareas vencidas');
 }
 function mostrarCreacionIniciada() {
     console.log('Creando una nueva tarea...');

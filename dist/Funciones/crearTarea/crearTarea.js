@@ -70,7 +70,7 @@ function resolverIdTarea(tareas, datos) {
         && !tareas.some((tarea) => tarea.id === idSolicitado);
     return estaDisponible ? idSolicitado : generarIdUnico(tareas);
 }
-// Crea una nueva instancia sin modificar el arreglo recibido.
+// Paradigma funcional: crea una colección nueva sin modificar la recibida; solo el ID usa aleatoriedad.
 function crearTarea(tareas, datos) {
     const titulo = obtenerTituloValido(datos);
     const fechas = obtenerFechasTarea(datos);
@@ -109,9 +109,11 @@ function filtrarTareas(tareas, filtro = 'todas') {
     if (!filtroNormalizado || filtroNormalizado === 'todas') {
         return [...tareas];
     }
+    // Paradigma funcional: filtra una colección de entrada de solo lectura y devuelve resultados nuevos.
     const estadoSeleccionado = normalizarEstado(filtroNormalizado);
     return tareas.filter((tarea) => tarea.estado === estadoSeleccionado);
 }
+// Paradigma funcional: ordena una copia para preservar el arreglo de entrada.
 function ordenarTareas(tareas, criterio = 'fechaCreacion', direccion = 'asc') {
     const copia = [...tareas];
     const valor = (tarea) => {
@@ -147,6 +149,7 @@ function ordenarTareas(tareas, criterio = 'fechaCreacion', direccion = 'asc') {
     return copia;
 }
 function actualizarTarea(tareas, id, cambios) {
+    // map produce una lista nueva y cada tarea coincidente se reemplaza por otra copia.
     return tareas.map((tarea) => {
         var _a;
         if (tarea.id !== id) {
@@ -177,6 +180,7 @@ function eliminarTarea(tareas, id) {
     if (!idNormalizado) {
         return [...tareas];
     }
+    // filter devuelve una lista nueva y deja intacta la lista original.
     return tareas.filter((tarea) => tarea.id !== idNormalizado);
 }
 exports.default = crearTarea;

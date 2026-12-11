@@ -9,7 +9,6 @@ const crearTarea_1 = require("./Funciones/crearTarea/crearTarea");
 const verTarea_1 = require("./Funciones/verTarea/verTarea");
 const persistencia_1 = require("./Funciones/persistencia/persistencia");
 const estadisticas_1 = require("./Funciones/estadisticas/estadisticas");
-const consultas_1 = require("./Funciones/consultas/consultas");
 const validacion_1 = require("./Funciones/validacion/validacion");
 const presentacion_1 = require("./Presentacion/presentacion");
 // Punto de entrada de la aplicación: configura consola, carga operaciones y controla el menú.
@@ -113,35 +112,6 @@ async function ordenarTareasDesdePrompt(rl, tareas) {
 function mostrarEstadisticas(tareas) {
     (0, presentacion_1.mostrarEstadisticasEnConsola)((0, estadisticas_1.obtenerEstadisticas)(tareas));
 }
-// Permite ejecutar consultas derivadas sobre dificultad, relaciones y vencimiento.
-async function mostrarConsultas(rl, tareas) {
-    var _a;
-    (0, presentacion_1.mostrarMenuConsultas)();
-    const opcionTexto = await preguntar(rl, 'Seleccione una consulta: ');
-    const opcion = (0, validacion_1.validarOpcion)(opcionTexto, ['1', '2', '3']);
-    if (opcion === 1) {
-        mostrarLista((0, consultas_1.obtenerTareasPrioridadAlta)(tareas));
-    }
-    else if (opcion === 2) {
-        const referencia = (await preguntar(rl, 'Ingrese el ID o título de la tarea: ')).trim();
-        if (!referencia) {
-            (0, presentacion_1.mostrarMensaje)('Debe ingresar una referencia válida.');
-            return;
-        }
-        const origen = (_a = tareas.find((tarea) => tarea.id === referencia.trim())) !== null && _a !== void 0 ? _a : (0, buscarTarea_1.buscarTarea)(tareas, referencia)[0];
-        if (!origen) {
-            (0, presentacion_1.mostrarMensaje)('No se encontró la tarea de referencia.');
-            return;
-        }
-        mostrarLista((0, consultas_1.obtenerTareasRelacionadas)(tareas, origen));
-    }
-    else if (opcion === 3) {
-        mostrarLista((0, consultas_1.obtenerTareasVencidas)(tareas));
-    }
-    else {
-        (0, presentacion_1.mostrarMensaje)('Consulta inválida.');
-    }
-}
 // Imprime las opciones disponibles sin ejecutar ninguna acción.
 function mostrarMenuPrincipal() {
     (0, presentacion_1.mostrarMenuPrincipal)();
@@ -166,9 +136,6 @@ async function ejecutarOpcionMenu(rl, tareas, opcion) {
             mostrarEstadisticas(tareas);
             break;
         case 7:
-            await mostrarConsultas(rl, tareas);
-            break;
-        case 8:
             (0, presentacion_1.mostrarMensaje)('Saliendo del programa...');
             rl.close();
             break;
@@ -183,10 +150,10 @@ async function menu(rl, tareasIniciales) {
     do {
         mostrarMenuPrincipal();
         const respuesta = await preguntar(rl, 'Seleccione una opción: ');
-        const opcionValida = (0, validacion_1.validarOpcion)(respuesta, ['1', '2', '3', '4', '5', '6', '7', '8']);
+        const opcionValida = (0, validacion_1.validarOpcion)(respuesta, ['1', '2', '3', '4', '5', '6', '7']);
         opcion = opcionValida !== null && opcionValida !== void 0 ? opcionValida : 0;
         tareas = await ejecutarOpcionMenu(rl, tareas, opcion);
-    } while (opcion !== 8);
+    } while (opcion !== 7);
 }
 // Carga las tareas una vez y controla los errores generales del menú.
 function iniciarAplicacion() {
